@@ -61,7 +61,7 @@
 | 사냥터 바닥 선인장(폐허) | Cactus \| Pack | YadroGames | https://sketchfab.com/3d-models/cactus-pack-588596f1601d48e6ad4cb24b31c3f33c | p-cactus.glb |
 | 주인공 캐릭터 '여우 모험가' (보석 상품 — 비버 풍 처리 · 무기는 게임이 손에 얹음) | Cartoon Character | MartinDL | https://sketchfab.com/3d-models/cartoon-character-c951392387944060966ac6e8e5cfd2e3 | sfh-fox.glb |
 
-유물 · 상점 묶음 그림(보석 팩 · 재화 탭 상자 · 물약 · 비버 상자 · 성문 방어 보상 상자)은 2026-11-25 사용자 "아트 풍 일정" → "셀 그림으로 통일"로 원래 셀 그림으로 되돌렸다. 받은 모델(r-*.glb · i-*.glb)과 `art-gen/blender/sketchfab_icons.py` 는 남겨 두었지만 게임에는 쓰지 않는다 — 작가 목록은 git 이력(320ca5a2 · 1f89f798 · 5a2de5a3)에 있다.
+유물 · 상점 묶음 그림(보석 팩 · 재화 탭 상자 · 물약 · 비버 상자 · 성문 방어 보상 상자)은 2026-11-25 사용자 "아트 풍 일정" → "셀 그림으로 통일"로 원래 셀 그림으로 되돌렸다. 받은 모델(r-*.glb · i-*.glb)과 `art-gen/blender/sketchfab_icons.py` 는 남겨 두었지만 게임에는 쓰지 않는다 — 작가 목록은 git 이력(320ca5a2 · 1f89f798 · 5a2de5a3)에 있다. 2026-12-02 유물은 다시 받은 모델 + 손그림 칠로 바꿨다(아래 "유물 3판").
 바닥 소품 렌더는 `art-gen/blender/hunt_ground.py`(SF_PROPS — 지역마다 뒤 가장자리 · 아래 모서리, 발 자리는 비움)이다. 작가가 넣은 검은 외곽선 껍질 메시는 걸러 낸다.
 
 받았지만 쓰지 않은 것
@@ -86,6 +86,48 @@
 | Free Low Poly Crown | warcool | https://sketchfab.com/3d-models/free-low-poly-crown-fe698c2b67d54695bfa49b890a9c7250 | r-crown-low.glb | 산호색으로 칠해도 지금 '산호 왕관'(산호 가지)보다 뜻이 약했다 |
 | Simple Stylized Lantern (HandPainted) | mojoGameDev | https://sketchfab.com/3d-models/simple-stylized-lantern-handpainted-7d6c859014ca42e5af0c093c2ecafa33 | r-lantern.glb | 흰 상자처럼 보여 지금 '얼음 등불'보다 못했다 |
 | Cute Bronze Bell | Incg5764 | https://sketchfab.com/3d-models/cute-bronze-bell-9bece9fd423f4704b7460b85fad0634c | r-bell.glb | 지금 '폭풍 종'(번개)보다 뜻이 약했다 |
+
+## Sketchfab — 유물 3판 (CC BY 4.0, 2026-12-02 받음)
+
+유물 56칸 중 35칸을 받은 모델로 다시 그렸다 — 원본을 그대로 쓰지 않고 손그림 칠(`art-gen/blender/lib/handpaint.py` — 빛 · 그늘 칠 경계 · 틈새 어둠 · 모서리 붓선), 계열색 다시 칠, 스티커 테두리 · 등급 별빛(`scripts/assemble-relics.mjs`)을 입혔다. 렌더 `art-gen/blender/handpaint_lab.py` (rel · sfi). 원본 GLB 는 저장소 밖 `art-gen/out/sketchfab/`.
+
+| 게임 안 | 원본 | 작가 | 주소 | 파일 |
+|---|---|---|---|---|
+| 유물 '혜성 조각' · '눈꽃 결정' | Stylized Crystal Gem pack - Handpainted | ashkan.fancy | https://sketchfab.com/3d-models/stylized-crystal-gem-pack-handpainted-9aa1af6e18b24c99af00e850f9fd2658 | i-gems.glb |
+| 유물 '보물 상자' | Stylized Treasure Chest | Tom Verbeeck | https://sketchfab.com/3d-models/stylized-treasure-chest-dbeae8db89eb433f832d0ef48f12480e | i-chest.glb |
+| 유물 '금박 지도' | Stylized Treasure Map | Izzy | https://sketchfab.com/3d-models/stylized-treasure-map-cec61143abbc46bc99201b591942688b | r-map.glb |
+| 유물 '청동 삽' | Hand painted shovel | Bohdan Lvov | https://sketchfab.com/3d-models/hand-painted-shovel-04e4270e92b649c6b34273eac360081e | r-shovel.glb |
+| 유물 '해류 나침반' | Low Poly Stylized Compass | pau.raurellgomis | https://sketchfab.com/3d-models/low-poly-stylized-compass-8de466ea26ab43cdadcf67d86344052a | r-compass.glb |
+| 유물 '조개 껍데기' | Low Poly Clam Shell | gabrielmendesm | https://sketchfab.com/3d-models/low-poly-clam-shell-708f83d6fce940c5827cfd6ce942004d | r-clam.glb |
+| 유물 '불씨 반지' | Ring Stylized | Gabrieltim3D | https://sketchfab.com/3d-models/ring-stylized-f57bd7f5c3804bdd926642175287f1d2 | r-ring.glb |
+| 유물 '바람개비' | Colorful pinwheel | CiboBlu | https://sketchfab.com/3d-models/colorful-pinwheel-13c59b5341df4989888a219436d173dc | r-pinwheel.glb |
+| 유물 '점토 인형' | Toy haniwa, Japan | kofun | https://sketchfab.com/3d-models/toy-haniwa-japan-856079b4564049ee9e0f81d3d2fa7021 | r-haniwa.glb |
+| 유물 '달 조개' | pearl shell | abdullahpowerfull | https://sketchfab.com/3d-models/pearl-shell-902012feb9364cb5bdc44676e5c079a1 | r-pearlshell.glb |
+| 유물 '비버 왕관' | Golden crown | Pieter Ferreira | https://sketchfab.com/3d-models/golden-crown-5689a9525a2c425d93f7d483b93d8cfa | r-crown-gold.glb |
+| 유물 '왕의 홀' | Ruby Scepter | Cre-8 | https://sketchfab.com/3d-models/ruby-scepter-fc714bca404c4d9e99896d663e8b15e9 | r-scepter.glb |
+| 유물 '불꽃 단검' | Stylized Dagger | xwhn | https://sketchfab.com/3d-models/stylized-dagger-f742183b679f4964bcbf2b9381ed6c70 | r-dagger.glb |
+| 유물 '고대 뿌리' | Stylized tree stump | Aartee | https://sketchfab.com/3d-models/stylized-tree-stump-04d51f5c2fb643aab3b93b451d1b77c9 | r3-ancient-root.glb |
+| 유물 '오로라 구슬' | Magic crystal ball | terpsichore | https://sketchfab.com/3d-models/magic-crystal-ball-0d241e81ec6c446aafeb941492915909 | r3-aurora-orb.glb |
+| 유물 '숯 조각' | Dark rock with lava | JaimeBoillot | https://sketchfab.com/3d-models/dark-rock-with-lava-08d098edded54243905af0eca3c42807 | r3-cinder-chunk.glb |
+| 유물 '구름 날개' | Angel Wings | Boooooop | https://sketchfab.com/3d-models/angel-wings-917b4019a1614d179e70cda895fd3f16 | r3-cloud-wing.glb |
+| 유물 '구리 동전' | Gold_dragon_coin_001_RAG | RadioactiveAG | https://sketchfab.com/3d-models/gold-dragon-coin-001-rag-6467afed3bce4317b326159e8eecbb87 | r3-copper-coin.glb |
+| 유물 '화염 깃털' · '물총새 깃' | 3 Great Feathers Pack | Incg5764 | https://sketchfab.com/3d-models/3-great-feathers-pack-ee6a816aa4bf46e399a0169ed826c276 | r3-flame+kingfisher-feather.glb |
+| 유물 '서리 망토' | Sweet Cloak | gozdemrl | https://sketchfab.com/3d-models/sweet-cloak-d149fc4c12084c669d6bd0ac24f213ee | r3-frost-cloak.glb |
+| 유물 '은하 진주' | Stylized Oyster | Pedro Perim | https://sketchfab.com/3d-models/stylized-oyster-738c0d4bbe754752817ef02626f95812 | r3-galaxy-pearl.glb |
+| 유물 '빙하 방패' | Stylized Shield | Arnold Konrad | https://sketchfab.com/3d-models/stylized-shield-233d6ebc5cda4549b6bc85b97b19e1be | r3-glacier-shield.glb |
+| 유물 '황금 열매' | acorn. | sneakyraccoon | https://sketchfab.com/3d-models/acorn-ee1ab5aa39d74b749ab562be02ab6a93 | r3-golden-acorn.glb |
+| 유물 '고드름' | Icicle 01 | Elin | https://sketchfab.com/3d-models/icicle-01-2dc75ae22f1c4d11abbfd32819312a12 | r3-icicle.glb |
+| 유물 '용암 심장' | Crystal Heart | Talaei | https://sketchfab.com/3d-models/crystal-heart-8e8515a0834b4c1e9e477ce0f392a90c | r3-lava-heart.glb |
+| 유물 '행운 동전' | Stylized Coin | BarracudaByte | https://sketchfab.com/3d-models/stylized-coin-8cd6f95c44994ed5944a42892d0ffc10 | r3-lucky-coin.glb |
+| 유물 '은 단추' | Simple Button | Blender3D | https://sketchfab.com/3d-models/simple-button-c43d7365730c4d15ad20181b31d4d363 | r3-silver-button.glb |
+| 유물 '별 모래' | Hour Glass | FlukierJupiter | https://sketchfab.com/3d-models/hour-glass-baafc6537f2c4b6696ff0829cc32f772 | r3-star-sand.glb |
+| 유물 '반딧불 병' | Swirly Potion Bottle | DogOnAKeyboard | https://sketchfab.com/3d-models/swirly-potion-bottle-7bbc8779c07c45abadc298bf1c141731 | r3-star-sand+firefly-jar.glb |
+| 유물 '폭풍의 눈' | Nazar Boncuk Traditional Turkish Evil Eye Amulet | Val | https://sketchfab.com/3d-models/nazar-boncuk-traditional-turkish-evil-eye-amulet-27b34f2a18c9487ba5b13c54985320de | r3-tempest-eye.glb |
+| 유물 '갈대 피리' | Pan Pipe | Organic Adapter | https://sketchfab.com/3d-models/pan-pipe-2b0611aa67bc47df9e3a1d8cd00051de | r3-reed-flute.glb |
+| 유물 '강가 돌' | Mossy Rock | Julyaaa | https://sketchfab.com/3d-models/mossy-rock-3406cbca74b2468a85188d15ba2d8e86 | r3-river-stone.glb |
+| 유물 '바람 잎사귀' | Lemon Leaf | YouniqueĪdeaStudio | https://sketchfab.com/3d-models/lemon-leaf-0ecdce2705c649638c7d4d791899e1bd | r3-wind-leaf.glb |
+
+받았지만 지금 그림이 더 나아 쓰지 않은 것: 서리 뿔피리(Viking 뿔 — 가늘고 흐림) · 그리스 리라(하프 — 작게 줄면 안 읽힘) · 참나무 방패(문짝 모양) · 금 깃펜(불사조 깃 — 평범) · 별 나침반 · 서리 조약돌(묶음에서 하나를 못 뗌) · 산호 · 부채 · 얼음 왕관 띠 · 손종 · 토템 · 물방울 · 보석 묶음.
 
 ## 고르는 규칙
 

@@ -1398,8 +1398,9 @@ ok("진행도 정규화: weeklyEventBuys·forgeTicketsPending 보존", (() => { 
       pets.SHOP_PET_IDS.length === 4 && same && sheets.length === 0 && noCredit.length === 0 && allPets.pets.cat === 1 && allPets.pets.penguin === 1 && allPets.activePet === "fox" && power === 180 && pets.pendingHatches({ slime: 0, goblin: 0, wolf: 0, ogre: 0, dragon: 0, boss: 0 }, allPets.pets).length === 0,
       JSON.stringify({ same, sheets, noCredit, power, act: allPets.activePet })); }
   // 2026-11-24 상점 묶음 그림 → 2026-11-25 셀 그림으로 되돌림(사용자 "아트 풍 일정" → "셀 그림으로 통일") — 파일 · 재화 탭 연결은 그대로, 받은 모델 크레딧은 뺐다
+  // 2026-12-02 유물 3판이 보석 팩 · 보물 상자 · 황금 왕관 모델을 다시 쓴다(손그림 칠) — 그 셋은 크레딧에 있어야 하고, 안 쓰는 물약 · 나무 방패만 없어야 한다
   { const files = ["gems-80", "gems-450", "gems-1200", "gold-pack", "material-pack", "idle-boost", "chest-closed"].map((n) => `public/ui/shop/${n}.png`).filter((p) => !existsSync(root + "/" + p));
-    const credits = readFileSync(root + "/src/ui/credits.ts", "utf8"), stale = ["Stylized Crystal Gem pack - Handpainted", "Stylized Treasure Chest", "Stylized Potion", "Stylized Wood Shield", "Golden crown"].filter((n) => credits.includes(n));
+    const credits = readFileSync(root + "/src/ui/credits.ts", "utf8"), stale = ["Stylized Potion", "Stylized Wood Shield"].filter((n) => credits.includes(n));
     const tg = readFileSync(root + "/src/TitansGame.tsx", "utf8"), wired = ["ui/shop/gold-pack.png", "ui/shop/material-pack.png", "ui/shop/idle-boost.png"].filter((n) => !tg.includes(n));
     ok("상점 묶음 · 유물 그림: 셀 그림 파일 · 재화 탭 연결 · 안 쓰는 Sketchfab 크레딧 없음", files.length === 0 && stale.length === 0 && wired.length === 0, [...files, ...stale, ...wired].join(",")); }
   const nb = prog.normalizeCharacterProgress({ ...base, dodgeBranches: { "1-T": 3, "9-X": 2, "2-S": 7, junk: 1 } });
