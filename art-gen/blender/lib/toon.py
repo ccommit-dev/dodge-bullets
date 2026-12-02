@@ -17,7 +17,10 @@ STEPS = ((0.0, 0.84), (0.36, 1.05), (0.66, 1.18))   # (법선 · 빛 각도 0~1,
 SPEC = tuple(float(x) for x in os.environ['TOON_SPEC'].split(':')) if os.environ.get('TOON_SPEC') else None   # "문턱:세기" — 예: 0.9:0.85
 if os.environ.get('TOON_STEPS'):
     STEPS = tuple(tuple(float(x) for x in kv.split(':')) for kv in os.environ['TOON_STEPS'].split(','))
-OUTLINE_MUL = float(os.environ.get('TOON_OUTLINE', '2.2' if os.environ.get('ART_STYLE', '') == 'pixel' else '1.3'))   # 도트는 굵게 — 가는 칼날이 점선으로 끊겼다(89px)
+OUTLINE_MUL = float(os.environ.get('TOON_OUTLINE', '2.2' if os.environ.get('ART_STYLE', '') == 'pixel' else '1.3'))
+if os.environ.get('REAL_LOOK') == 'softcel' and os.environ.get('ART_STYLE', '') == 'toon' and not os.environ.get('TOON_OUTLINE'):
+    OUTLINE_MUL = 0.8   # 실사 쪽 시안 ① — 셀보다 가는 선
+   # 도트는 굵게 — 가는 칼날이 점선으로 끊겼다(89px)
 SAMPLES = int(os.environ.get('TOON_SAMPLES', '16'))
 
 
@@ -49,7 +52,7 @@ def _toon_material(m):
     mr.inputs['From Max'].default_value = 1.0
     nt.links.new(dot.outputs['Value'], mr.inputs['Value'])
     ramp = N('ShaderNodeValToRGB')
-    ramp.color_ramp.interpolation = 'CONSTANT'
+    ramp.color_ramp.interpolation = 'EASE' if LOOK == 'softcel' else 'CONSTANT'   # softcel — 계단 경계를 부드럽게
     els = ramp.color_ramp.elements
     while len(els) < len(STEPS):
         els.new(0.5)
@@ -113,9 +116,71 @@ def _toon_material(m):
     nt.links.new(shader, out.inputs['Surface'])
 
 
+# 실사 쪽 시안(2026-12-02, 사용자 "조금더 실사화" → 시안 셋 보고 고르기). REAL_LOOK 이 없으면 위 셀 그대로.
+#   softcel — 셀 유지, 계단 대신 부드러운 음영(EASE 4단) · 외곽선 0.6배
+#   soft3d  — 셀 재질로 바꾸지 않고 원래 Principled + 장면 조명(key · fill · rim) · 외곽선 0.45배 · 샘플 64
+#   real    — soft3d + 외곽선 없음 · 털 쉰 · 거칠기 고르게 · 그림자 부드럽게 · 샘플 96
+# 2026-12-02 사용자가 ② soft3d 를 골랐다 — 캐릭터 렌더(동료 · 주인공 · 몬스터 · 대장 · 펫 · 탈것 · 입는 파츠)는 기본이 soft3d.
+#   이펙트 · 표지 · 아이콘 · 배경 같은 다른 렌더는 셀 그대로. REAL_LOOK=cel 이면 캐릭터도 예전 셀.
+CHAR_SCRIPTS = ('kaykit_allies.py', 'render_anim2.py', 'qt_monsters.py', 'qt_mounts.py', 'hero_gear.py')
+import sys as _sys
+_is_char = any(os.path.basename(str(a)) in CHAR_SCRIPTS for a in _sys.argv)
+LOOK = os.environ.get('REAL_LOOK', 'soft3d' if _is_char else '') if os.environ.get('ART_STYLE', '') == 'toon' else ''
+if LOOK == 'cel':
+    LOOK = ''
+
+
+def _real_material(m, real):
+    nt = m.node_tree if m.use_nodes else None
+    if nt is None or m.get('real_done') or m.name.startswith('ink_outline'):
+        return
+    b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+    m['real_done'] = True
+    met = b.inputs['Metallic'].default_value if not b.inputs['Metallic'].is_linked else 0.0
+    r = b.inputs['Roughness']
+    if not r.is_linked:
+        r.default_value = min(0.85, max(0.38 if met > 0.3 else 0.5, r.default_value))
+    if real and met < 0.3:
+        for k, v in (('Sheen Weight', 0.3), ('Sheen Roughness', 0.6)):   # 털 · 천 결 — 가장자리가 살짝 밝다
+            if k in b.inputs and not b.inputs[k].is_linked:
+                b.inputs[k].default_value = v
+        for k in ('Coat Weight',):
+            if k in b.inputs and not b.inputs[k].is_linked:
+                b.inputs[k].default_value = min(b.inputs[k].default_value, 0.08)
+
+
+def _apply_real(scene):
+    real = LOOK == 'real'
+    for m in bpy.data.materials:
+        _real_material(m, real)
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.get('toon_outline'):
+            continue
+        md = o.modifiers.get('outline')
+        if md is not None:
+            o['toon_outline'] = True
+            if real:
+                md.show_render = md.show_viewport = False
+            else:
+                md.thickness *= 0.45
+    for o in bpy.data.objects:   # 그림자 끝을 부드럽게 — 광원 크기
+        if o.type == 'LIGHT' and o.data.type == 'AREA':
+            o.data.size *= 1.6 if real else 1.2
+    try:
+        scene.cycles.samples = 96 if real else 64
+        scene.cycles.use_denoising = True
+    except Exception:
+        pass
+
+
 def apply(scene=None):
     """장면의 모든 재질을 셀 재질로 · 외곽선을 굵게 · 샘플을 줄인다. 여러 번 불러도 한 번만 바꾼다"""
     scene = scene or bpy.context.scene
+    if LOOK in ('soft3d', 'real'):
+        _apply_real(scene)
+        return
     for m in bpy.data.materials:
         if m.name.startswith('ink_outline'):
             continue
