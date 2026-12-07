@@ -1,5 +1,7 @@
 # 출시 체크리스트 (2026-10-02)
 
+첫 출시 일정(서류 · 비공개 테스트 14일 · 프로덕션 신청 · 스토어 페이지)은 [LAUNCH.md](LAUNCH.md) · [CLOSED_TEST.md](CLOSED_TEST.md).
+
 계정이 있어야 하는 일은 **[사람]**, 저장소가 이미 해 둔 일은 **[완료]**로 표시한다. 결제·광고 세부는 [PAYMENTS.md](PAYMENTS.md) · [ADS.md](ADS.md).
 
 ## 1. 빌드 종류
