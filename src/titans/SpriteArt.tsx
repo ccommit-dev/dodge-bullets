@@ -187,9 +187,9 @@ export type MonsterFrameState = "idle" | "hit" | "attack" | "defeat";   // attac
 const MONSTER_VISIBLE_MARGIN: Record<string, [number, number]> = {
   slime: [0.23, 0.24], goblin: [0.25, 0.25], "shadow-wolf-clean": [0.21, 0.30], ogre: [0.22, 0.16], dragon: [0.29, 0.10], "magma-imp": [0.21, 0.11],
   "void-imp": [0.23, 0.15], "goblin-shaman": [0.25, 0.23], "skeleton-goblin": [0.22, 0.18], "frost-wolf": [0.22, 0.20], hellhound: [0.23, 0.19], "stone-troll": [0.29, 0.10],
-  "armored-ogre": [0.27, 0.22], "lava-drake": [0.26, 0.19], "storm-drake": [0.30, 0.13], "moss-golem-clean": [0.30, 0.12], "moon-wolf-king-clean": [0.20, 0.18], "wolf-king-clean": [0.22, 0.15],
-  "flame-wyvern-clean": [0.09, 0.20], "abyss-titan": [0.22, 0.14], "thorn-boar-king": [0.14, 0.19], "ancient-treant": [0.25, 0.17], "ruin-sentinel": [0.27, 0.28], "magma-golem": [0.32, 0.15],
-  "void-lich": [0.22, 0.27], "goblin-warlord": [0.25, 0.23], "spider-queen": [0.29, 0.09], minotaur: [0.23, 0.16], "fire-demon": [0.07, 0.18], "bone-dragon": [0.25, 0.23],
+  "armored-ogre": [0.27, 0.22], "lava-drake": [0.19, 0.26], "storm-drake": [0.30, 0.13], "moss-golem-clean": [0.30, 0.12], "moon-wolf-king-clean": [0.20, 0.18], "wolf-king-clean": [0.22, 0.15],
+  "flame-wyvern-clean": [0.20, 0.09], "abyss-titan": [0.22, 0.14], "thorn-boar-king": [0.19, 0.14], "ancient-treant": [0.25, 0.17], "ruin-sentinel": [0.27, 0.28], "magma-golem": [0.32, 0.15],
+  "void-lich": [0.22, 0.27], "goblin-warlord": [0.25, 0.23], "spider-queen": [0.29, 0.09], minotaur: [0.23, 0.16], "fire-demon": [0.18, 0.07], "bone-dragon": [0.25, 0.23],
   "golden-lion-clean": [0.26, 0.15],
   // Sketchfab 몬스터(2026-11-23, CC BY · docs/CREDITS.md) — scripts/monster-margins-from-png.mjs 실측(옛 종 값은 그대로 — 그 스크립트를 돌리면 전부 0.01 씩 다시 쓴다)
   "sf-bat": [0.21, 0.27], "sf-mushy": [0.24, 0.24], "sf-plant": [0.22, 0.16], "sf-eyeplant": [0.23, 0.22], "sf-tentacle": [0.20, 0.10],
@@ -201,7 +201,8 @@ const MONSTER_VISIBLE_MARGIN: Record<string, [number, number]> = {
 /** 오른쪽을 보고 생성된 원화 — 전장에서 좌우 반전해 주인공(왼쪽)을 보게 한다 (2026-10-08 사용자: "몬스터는 왼쪽, 대장 포함").
  *  patch-margins.cjs 가 위의 표를 통째로 다시 쓰므로 표 **아래**에 둔다. 20차(bv5 ¾ 앞·좌) 가 들어오면 목록을 비운다 */
 // 2026-10-13 재검(접촉 시트 육안): spider-queen 은 원본이 왼쪽이라 반전이 오히려 오른쪽을 보게 했다 → 제거 · void-lich 는 정면 → 제거 · flame-wyvern·lava-drake 는 원본이 오른쪽(머리가 오른쪽) → 추가
-const FLIP_MONSTERS = new Set<string>(["fire-demon", "fire-demon-hit", "fire-demon-defeat", "thorn-boar-king", "thorn-boar-king-hit", "thorn-boar-king-defeat", "flame-wyvern-clean", "flame-wyvern-clean-hit", "flame-wyvern-clean-defeat", "lava-drake", "lava-drake-hit", "lava-drake-defeat"]);
+// 2026-12-03 비움 — 11-25 부터 모든 몬스터를 왼쪽으로 굽는데 옛 네 종(화염 마신 · 가시 덩이 왕 · 화염 비룡 · 용암 드레이크)이 남아 게임에서 아군 반대쪽(오른쪽)을 봤다
+const FLIP_MONSTERS = new Set<string>([]);
 /** 오른쪽을 보게 렌더된 그림인가 — 적은 왼쪽을 본다(뒤집어 그린다). 비트 수련 상대도 같은 규칙 */
 export function monsterFacesRight(art: string): boolean { return FLIP_MONSTERS.has(art); }
 export function monsterVisibleMargin(assetPath: string): [number, number] {

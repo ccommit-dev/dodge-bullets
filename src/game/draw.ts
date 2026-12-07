@@ -426,7 +426,7 @@ function monsterBase(a: Pick<Arrow, "kind" | "boss" | "bossTier">): string {
  * 1024px 원화를 그대로 쓴다. 줄: 대기(내려오며 숨) · 덤빔(방어막에 붙어 찧을 때) · 피격(맞은 140ms)
  */
 /** 오른쪽을 보게 그린 종 — 사냥터 SpriteArt 의 FLIP_MONSTERS(face-flip)와 같은 넷 */
-const FLIP_RIGHT_FACING = new Set(["fire-demon", "thorn-boar-king", "flame-wyvern-clean", "lava-drake"]);
+const FLIP_RIGHT_FACING = new Set<string>([]);   // 2026-12-03 비움 — 11-25 부터 모두 왼쪽으로 굽는다(SpriteArt 와 같은 까닭)
 function monsterSheet(a: Pick<Arrow, "kind" | "boss" | "bossTier">): HTMLImageElement | null {
   const base = monsterBase(a);
   // 대장은 큰 칸(576²) 시트 — 없으면 원화(1024px)를 그대로(작은 칸은 대장 크기에서 흐렸다)
