@@ -473,10 +473,14 @@ for (const id of SKETCHFAB_ALLIES) {
   const c = await load(id);
   if (!c) continue;
   const AL = LAYOUT.ally, [CW, CH] = AL.cell, px = CW / 2, py = CH * AL.feet;
-  for (const f of allFrames(c)) f.flip = true;
-  const mirrored = allFrames(c).map((f) => ({ ...f, box: { ...f.box, x0: 2 * f.pivot[0] - f.box.x1, x1: 2 * f.pivot[0] - f.box.x0 } }));
-  const f0 = c.actions.idle[0], up0 = f0.pivot[1] - f0.box.y0;
-  const k = fitScale(mirrored, (CH * 0.655) / up0, CW, CH, px, py, 3, false);
+  const allyK = (s) => {
+    for (const f of allFrames(s)) f.flip = true;
+    const mirrored = allFrames(s).map((f) => ({ ...f, box: { ...f.box, x0: 2 * f.pivot[0] - f.box.x1, x1: 2 * f.pivot[0] - f.box.x0 } }));
+    const f0 = s.actions.idle[0], up0 = f0.pivot[1] - f0.box.y0;
+    return fitScale(mirrored, (CH * 0.655) / up0, CW, CH, px, py, 3, false);
+  };
+  let k = allyK(c);
+  if (REAL) { const cel = await load(id, CEL_SRC); if (cel) k = allyK(cel); }   // 실사 털 머리가 상자를 키워도 셀과 같은 몸 크기
   await grid(c, AL, k, `${PUB}/allies/${id}.webp`);
   done.allies.push(id);
   if (DERIVED) await allyExtras(id, c, k);
