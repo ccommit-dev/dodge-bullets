@@ -22,8 +22,15 @@ const PX = process.argv.includes("--pixel");
 const PX_RES = Number(process.env.PIXEL_RES ?? 89);
 /** 1024 렌더 기준 상수(몸 단위 · 주인공 키 · 탈것 배율)를 도트 해상도로 — 1024 / PX_RES */
 const RS = PX ? 1024 / PX_RES : 1;
-const SRC = PX ? "art-gen/out/b3d2-px" : "art-gen/out/b3d2";
-const PUB = PX ? "public/titans/anim-px" : "public/titans/anim";
+// 실사 그림체 (2026-12-07, 사용자 "실사버전" → "털 비버로 진행") — --real: render_anim2 REAL_ART=1 이 쓴 털 원본(b3d2-real)을 public/titans/anim-real 에.
+// 게임은 셀 조립이 쓴 앵커 · 배치 TS 를 그대로 쓰므로 배율은 셀 원본(b3d2)에서 잰다(털이 경계 상자를 키워 배율이 깎이면 무기가 손에서 어긋난다).
+// 앵커 TS · 초상 · 아틀라스 · 테두리빛은 셀 조립에서만(DERIVED). 실사 시트가 없는 칸은 게임이 셀 그림을 쓴다(ui/realAssets.ts)
+const REAL = process.argv.includes("--real");
+const CEL_SRC = "art-gen/out/b3d2";
+const DERIVED = !PX && !REAL;
+const SRC = PX ? "art-gen/out/b3d2-px" : REAL ? "art-gen/out/b3d2-real" : CEL_SRC;
+const PUB = PX ? "public/titans/anim-px" : REAL ? "public/titans/anim-real" : "public/titans/anim";
+const GEAR_SRC = PX ? "art-gen/out/b3d2-gear-px" : REAL ? "art-gen/out/b3d2-gear-real" : "art-gen/out/b3d2-gear";
 const KERNEL = PX ? "nearest" : "lanczos3";
 const WEBP = (q) => (PX ? { lossless: true, effort: 4 } : q);
 const LAYOUT = JSON.parse(readFileSync("art-gen/anim-layout.json", "utf8"));
@@ -46,8 +53,8 @@ async function bbox(file) {
   for (let y = 0; y < info.height; y += 1) for (let x = 0; x < info.width; x += 1) if (data[(y * info.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return { x0, x1: x1 + 1, y0, y1: y1 + 1 };
 }
-async function load(id) {
-  const dir = `${SRC}/${id}`;
+async function load(id, src = SRC) {
+  const dir = `${src}/${id}`;
   if (!existsSync(`${dir}/meta.json`)) return null;
   const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
   const actions = {};
@@ -106,7 +113,7 @@ async function grid(c, spec, k, dest, post = null, rimBak = null) {
   return buf;
 }
 
-const only = process.argv.slice(2).filter((a) => a !== "--pixel");
+const only = process.argv.slice(2).filter((a) => a !== "--pixel" && a !== "--real");
 const want = (id) => !only.length || only.includes(id);
 const done = { allies: [], monsters: [], hero: false, hd: {} };
 /** 대장으로 나오는 종 — 성문 방어 장 대장(draw.ts BOSS_SPRITE) + 중간·비밀 대장(stages.ts art) */
@@ -135,7 +142,7 @@ const UNIT = 1024 / RS / 2.3;   // 렌더 해상도에서 캐릭터 1단위(도�
     if (!want(id)) continue;
     await grid(c, A, kB, `${PUB}/allies/${id}.webp`);
     done.allies.push(id);
-    if (PX) { console.log("ally", id); continue; }
+    if (!DERIVED) { console.log("ally", id); continue; }
     await allyExtras(id, c, kB);
     console.log("ally", id);
   }
@@ -166,7 +173,7 @@ async function mergeAllyAtlases() {
   const VARIANT_ROW = { pyro: 0, marina: 1, terra: 2, zephyr: 3, bronn: 4, iris: 5, cain: 6, sylph: 7, orion: 8, ember: 9, luna: 10, volt: 11 };
   const SKIN_ROW = { "garen-magma": 0, "leon-frost": 1, "ari-blaze": 2, "nox-abyss": 3, "bronn-iron": 4, "iris-prism": 5, "cain-ash": 6, "sylph-dawn": 7, "orion-nova": 8, "ember-ruby": 9, "season-1": 10, "season-2": 11, "luna-eclipse": 12 };
   const rowFile = (id) => (SKINS.includes(id) ? `art-gen/skin-rows/${id}-row.png` : `${SRC}/${id}/row.png`);
-  for (const [file, rowsOf] of PX ? [] : [["ally-animation-atlas-v1.png", BASE_ROW], ["ally-variant-atlas-v1.png", VARIANT_ROW], ["ally-skin-atlas-v1.png", SKIN_ROW]]) {
+  for (const [file, rowsOf] of !DERIVED ? [] : [["ally-animation-atlas-v1.png", BASE_ROW], ["ally-variant-atlas-v1.png", VARIANT_ROW], ["ally-skin-atlas-v1.png", SKIN_ROW]]) {
     const path = `public/titans/generated/allies/${file}`, ops = [];
     for (const id of done.allies) if (rowsOf[id] !== undefined && existsSync(rowFile(id))) ops.push({ input: readFileSync(rowFile(id)), left: 0, top: rowsOf[id] * 239 });
     if (!ops.length || !existsSync(path)) continue;
@@ -204,7 +211,7 @@ async function mergeAllyAtlases() {
     const f0 = c.actions.idle[0], up0 = f0.pivot[1] - f0.box.y0;
     const k = id.startsWith("mount-") ? fitScale(c.actions.idle, 0.66 * RS, MW, MH, MW / 2, MH * M.feet, 4, false) : fitScale(allFrames(c), (MH * 0.76) / up0, MW, MH, MW / 2, MH * M.feet, 4, false);
     // 적은 테두리빛(리소스 피드백 ③, lib/monster-rim) — 셀만 · 탈것 · 펫 빼고
-    const rim = !PX && rimmedMonster(id);
+    const rim = DERIVED && rimmedMonster(id);
     await grid(c, M, k, `${PUB}/monsters/${id}.webp`, rim ? (b) => addMonsterRim(b, MW) : null, rim ? `art-gen/out/monster-sheets-orig/anim/${id}.webp` : null);
     done.monsters.push(id);
     // 대장으로 나오는 종(성문 방어 장 대장·중간/비밀 대장)은 큰 칸(576²) 시트도 — 성문 방어 대장은 화면에 ~330px(실픽셀 ~1000) 로 그려 384 칸은 흐렸다.
@@ -219,7 +226,7 @@ async function mergeAllyAtlases() {
     }
     console.log("monster", id, "k", k.toFixed(3));
   }
-  if (!PX && Object.keys(rideAnchors).length) writeFileSync("src/titans/mountRide.ts", `/** 탈것 안장 자리 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것). 동작별 칸마다 [가로, 세로, 기울기°] · 대기 0칸 기준 · 칸 비율(왼쪽 보는 원본) */
+  if (DERIVED && Object.keys(rideAnchors).length) writeFileSync("src/titans/mountRide.ts", `/** 탈것 안장 자리 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것). 동작별 칸마다 [가로, 세로, 기울기°] · 대기 0칸 기준 · 칸 비율(왼쪽 보는 원본) */
 export const MOUNT_RIDE: Record<string, Record<string, ReadonlyArray<readonly [number, number, number]>>> = ${JSON.stringify(rideAnchors)};
 /** 안장 자리 — 뒤집은 뒤 칸 비율 [가로, 세로] (참고값, CSS 가 쓴다) */
 export const MOUNT_SEAT: Record<string, readonly [number, number]> = ${JSON.stringify(seatOf)};
@@ -237,7 +244,8 @@ function heroScale(c) {
 // 탈것 위 주인공 — 앉은 자세 시트 · 앵커 (render_anim2 hero-ride). 내린 다리가 발바닥 밑으로 가서 발 기준선을 올린다(layout hero.ride.feetY)
 if (only.includes("hero-ride")) {
   const hero = await load("hero"), c = await load("hero-ride"), H = LAYOUT.hero, FH = H.cellHeight, FW = H.sheets.idle.width;
-  const k = heroScale(hero), FX = H.feet[0] * FW, PY = H.ride.feetY * FH, idle0 = c.actions.idle[0];
+  const k = heroScale(REAL ? (await load("hero", CEL_SRC)) ?? hero : hero), FX = H.feet[0] * FW, PY = H.ride.feetY * FH, idle0 = c.actions.idle[0];
+  mkdirSync(`${PUB}/hero`, { recursive: true });   // 실사 · 도트 첫 조립엔 폴더가 없다(주인공 블록보다 먼저 돈다)
   const r1 = (v) => Math.round(v * 10) / 10;
   const BASE = { hand: [20, 0.32], shoulderLeft: [-6, 0.55], shoulderRight: [10, 0.58], head: [-4, 0.62], chest: [0, 0.52], offHand: [0, 0.42], feet: [0, 0.5], footL: [0, 0.5], footR: [0, 0.5] };
   const out = {};
@@ -253,7 +261,7 @@ if (only.includes("hero-ride")) {
       return [part, { x: r1(((px + (p.x - f.pivot[0]) * k) / s.width) * 100), y: r1(((PY + (p.y - f.pivot[1]) * k) / FH) * 100), rotation: r1(rot0 + (p.rot - p0.rot)), scale: sc, ...(part === "hand" && f.weaponBehind ? { behind: true } : {}) }];
     })));
   }
-  if (!PX) writeFileSync("src/equipment/rideAnchors.ts", `/** 탈것 위 주인공 앵커 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것) */
+  if (DERIVED) writeFileSync("src/equipment/rideAnchors.ts", `/** 탈것 위 주인공 앵커 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것) */
 import type { EquipmentFrameAnchors } from "./anchors";
 
 export const HERO_RIDE_ANCHORS: Record<string, EquipmentFrameAnchors[]> = ${JSON.stringify(out)};
@@ -265,13 +273,13 @@ if (only.includes("hero-gear")) {
   const c = await load("hero"), H = LAYOUT.hero, FH = H.cellHeight, FW = H.sheets.idle.width;
   // 2026-11-18: 발 x좌표 이름이 PX 여서 전역 PX(--pixel)를 가렸다 — 셀 조립도 도트 폴더(b3d2-gear-px)를 읽어 입는 파츠가 계단처럼 깨졌다(사용자: "캐릭터 리소스 퀄이 너무 후진데")
   const FX = H.feet[0] * FW, PY = H.feet[1] * FH;
-  const k = heroScale(c);
+  const k = heroScale(REAL ? (await load("hero", CEL_SRC)) ?? c : c);
   mkdirSync(`${PUB}/hero-gear`, { recursive: true });
   const pivot = c.actions.idle[0].pivot, ride = await load("hero-ride");
-  for (const name of readdirSync(PX ? "art-gen/out/b3d2-gear-px" : "art-gen/out/b3d2-gear").filter((n) => n.endsWith(".png") && !n.includes("preview"))) {
+  for (const name of readdirSync(GEAR_SRC).filter((n) => n.endsWith(".png") && !n.includes("preview"))) {
     const seated = name.includes("-ride-");
     if (seated && !ride) continue;
-    const ops = await cellOps({ file: `${PX ? "art-gen/out/b3d2-gear-px" : "art-gen/out/b3d2-gear"}/${name}`, pivot: seated ? ride.actions.idle[0].pivot : pivot, tint: 0 }, c.res, k, 0, 0, FW, FH, FX, seated ? H.ride.feetY * FH : PY);
+    const ops = await cellOps({ file: `${GEAR_SRC}/${name}`, pivot: seated ? ride.actions.idle[0].pivot : pivot, tint: 0 }, c.res, k, 0, 0, FW, FH, FX, seated ? H.ride.feetY * FH : PY);
     await sharp(await sharp(blank(FW, FH)).composite(ops).png().toBuffer()).webp(WEBP({ quality: 90, alphaQuality: 94, effort: 5 })).toFile(`${PUB}/hero-gear/${name.replace(".png", ".webp")}`);
   }
   console.log("hero-gear k", k.toFixed(4));
@@ -286,6 +294,7 @@ if (want("hero")) {
     const up0 = 435.35 / RS;
     let k = (FH * 0.69) / up0;   // 대기 인물(왕관 꼭대기~발)이 칸 높이의 69% (FIG_IDLE · verify-systems)
     for (const [mode, s] of Object.entries(H.sheets)) if (c.actions[mode]) k = Math.min(k, fitScale(c.actions[mode], k, s.width, FH, FX + (s.width - FW) / 2, PY, 3));
+    if (REAL) k = heroScale((await load("hero", CEL_SRC)) ?? c);   // 셀과 같은 키 — 앵커(heroAnchors.ts)가 셀 조립 값이다
     mkdirSync(`${PUB}/hero`, { recursive: true });
     const r1 = (v) => Math.round(v * 10) / 10;
     // 앵커 기준값(대기 0칸의 회전·크기)은 1판(assemble-b3d)과 같다 — 칸마다 뼈가 돈 만큼만 더한다
@@ -325,7 +334,7 @@ if (want("hero")) {
     const fmt = (f) => "  { " + Object.entries(f).map(([n, a]) => `${n}: { x: ${a.x}, y: ${a.y}, rotation: ${a.rotation}, scale: ${a.scale}${a.behind ? ", behind: true" : ""} }`).join(", ") + " },";
     const b = idle[0].box;
     const fig = { x0: r1(((FX + (b.x0 - idle[0].pivot[0]) * k) / FW) * 100), x1: r1(((FX + (b.x1 - idle[0].pivot[0]) * k) / FW) * 100), y0: r1(((PY - up0 * k) / FH) * 100), y1: 99.9 };
-    if (!PX) writeFileSync("src/equipment/heroAnchors.ts", `/** 주인공 손·몸 앵커 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것).
+    if (DERIVED) writeFileSync("src/equipment/heroAnchors.ts", `/** 주인공 손·몸 앵커 — scripts/assemble-anim2.mjs 가 쓴다 (손대지 말 것).
  * 2026-10-19 애니메이션 2판: Blender 3D 리그(art-gen/blender/anim2.py)의 뼈를 칸마다 카메라로 투영한 값(칸 %). 주인공은 무기만 들어(사용자 지시)
  * 실제로 쓰는 건 hand(무기)뿐이지만, 형식(EquipmentFrameAnchors)을 맞추려 다른 뼈도 적는다. 회전은 대기 0칸 대비 뼈가 돈 만큼 더한다 */
 import type { EquipmentFrameAnchors } from "./anchors";
@@ -346,7 +355,7 @@ ${Object.entries(weaponOut).map(([kind, fr]) => `  ${kind}: [\n${fr.map((f) => "
 /** 성문 방어 — 대기 시트 인물 상자(칸 %) */
 export const HERO_FIG = ${JSON.stringify(fig)};
 `);
-    if (!PX) await makeHeroPortrait("public/titans/anim/hero/hero-idle.webp", H.sheets.idle.frames);   // 아이콘용 초상
+    if (DERIVED) await makeHeroPortrait("public/titans/anim/hero/hero-idle.webp", H.sheets.idle.frames);   // 아이콘용 초상
     done.hero = true;
     console.log("hero k", k.toFixed(3), "fig", JSON.stringify(fig));
   }
@@ -409,7 +418,7 @@ for (const id of only.filter((a) => /^char@[a-z]+$/.test(a))) {
   if (!c) throw new Error(`${id}: 렌더가 없다`);
   const H = LAYOUT.hero, FH = H.cellHeight, FW = H.sheets.idle.width, FX = H.feet[0] * FW, PY = H.feet[1] * FH;
   // 배율은 셀 렌더(1024²)에서 정해 도트에도 같은 키로 — 89px 렌더의 경계 상자는 1px 이 1% 라 따로 재면 두 그림체 키가 달라진다
-  const t = PX ? await (async () => { const d = `art-gen/out/b3d2/${id}`, m = JSON.parse(readFileSync(`${d}/meta.json`, "utf8")); return { pivot: m.actions.idle[0].pivot, box: await bbox(`${d}/idle_0.png`) }; })() : { pivot: c.actions.idle[0].pivot, box: c.actions.idle[0].box };
+  const t = !DERIVED ? await (async () => { const d = `art-gen/out/b3d2/${id}`, m = JSON.parse(readFileSync(`${d}/meta.json`, "utf8")); return { pivot: m.actions.idle[0].pivot, box: await bbox(`${d}/idle_0.png`) }; })() : { pivot: c.actions.idle[0].pivot, box: c.actions.idle[0].box };
   // 키 = 비버 주인공 대기 0칸의 실제 그림 높이(셀 시트 첫 칸 알파 상자 — 털 뭉치까지, HERO_FIG 는 왕관까지라 낮게 잡혀 여우가 작았다)
   const beaverH = await (async () => { const f = "public/titans/anim/hero/hero-idle.webp", m = await sharp(f).metadata(), w = Math.round(m.width / H.sheets.idle.frames); const tmp = await sharp(f).extract({ left: 0, top: 0, width: w, height: m.height }).png().toBuffer(); const { data, info } = await sharp(tmp).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); let y0 = info.height, y1 = -1; for (let y = 0; y < info.height; y += 1) for (let x = 0; x < info.width; x += 1) if (data[(y * info.width + x) * 4 + 3] > 24) { if (y < y0) y0 = y; if (y > y1) y1 = y; } return ((y1 - y0) / m.height) * FH; })();
   let k = (beaverH / (t.box.y1 - t.box.y0)) * RS;
@@ -443,7 +452,7 @@ for (const id of only.filter((a) => /^char@[a-z]+$/.test(a))) {
     await sheet(w.actions.attack, w.res, H.sheets.attack.width, `${PUB}/hero/hero-attack-${kind}-${cid}.webp`);
     set.weapon[kind] = anchorsOf(w.actions.attack, H.sheets.attack.width);
   }
-  if (!PX) {   // 앵커 표는 셀 조립에서만 — 여러 캐릭터가 한 파일을 나눠 쓴다(이 캐릭터 줄만 바꾼다)
+  if (DERIVED) {   // 앵커 표는 셀 조립에서만 — 여러 캐릭터가 한 파일을 나눠 쓴다(이 캐릭터 줄만 바꾼다)
     const prev = existsSync(CHAR_ANCHORS_TS) ? JSON.parse(readFileSync(CHAR_ANCHORS_TS, "utf8").split("/*JSON*/")[1] ?? "{}") : {};
     prev[cid] = set;
     writeFileSync(CHAR_ANCHORS_TS, `/** Sketchfab 플레이어블 캐릭터 손·몸 앵커 — scripts/assemble-anim2.mjs char@<id> 가 쓴다 (손대지 말 것).
@@ -470,12 +479,12 @@ for (const id of SKETCHFAB_ALLIES) {
   const k = fitScale(mirrored, (CH * 0.655) / up0, CW, CH, px, py, 3, false);
   await grid(c, AL, k, `${PUB}/allies/${id}.webp`);
   done.allies.push(id);
-  if (!PX) await allyExtras(id, c, k);
+  if (DERIVED) await allyExtras(id, c, k);
   console.log("sketchfab ally", id, "k", k.toFixed(3));
 }
 await mergeAllyAtlases();
 
-if (!PX) {
+if (DERIVED) {
   const path = "src/titans/animLayout.ts";
   const cur = existsSync(path) ? readFileSync(path, "utf8") : "";
   const keep = (name) => JSON.parse((cur.match(new RegExp(`${name}[^=]*=\\s*(\\[[^\\]]*\\])`)) ?? [, "[]"])[1]);

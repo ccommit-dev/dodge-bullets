@@ -67,6 +67,23 @@ export const SKETCHFAB_CREDITS: readonly ModelCredit[] = [
   { title: "Pan Pipe", author: "Organic Adapter", url: "https://sketchfab.com/3d-models/pan-pipe-2b0611aa67bc47df9e3a1d8cd00051de", use: "유물 '갈대 피리'" },
   { title: "Mossy Rock", author: "Julyaaa", url: "https://sketchfab.com/3d-models/mossy-rock-3406cbca74b2468a85188d15ba2d8e86", use: "유물 '강가 돌'" },
   { title: "Lemon Leaf", author: "YouniqueĪdeaStudio", url: "https://sketchfab.com/3d-models/lemon-leaf-0ecdce2705c649638c7d4d791899e1bd", use: "유물 '바람 잎사귀'" },
+  // 실사 그림체(2026-12-07, 사용자 "실사버전" → "그림체 선택지로 추가") — Poly Haven(CC0, 표기는 의무 아님 · 감사 표기). 렌더 art-gen/blender/real_field.py
+  { title: "Evening Meadow", author: "Alexander Scholten (Poly Haven)", url: "https://polyhaven.com/a/evening_meadow", use: "실사 사냥터 '새벽 초원' 하늘 · 먼 나무(HDRI) (CC0)" },
+  { title: "Forest Slope", author: "Andreas Mischok (Poly Haven)", url: "https://polyhaven.com/a/forest_slope", use: "실사 사냥터 '그림자 숲' 하늘 · 숲, 실사 캐릭터 조명(HDRI) (CC0)" },
+  { title: "Bellapais Abbey Ruins", author: "Jarod Guest, Dimitrios Savva (Poly Haven)", url: "https://polyhaven.com/a/bellapais_abbey_ruins", use: "실사 사냥터 '붉은 폐허' 하늘 · 무너진 수도원(HDRI) (CC0)" },
+  { title: "Rocky Ridge", author: "Greg Zaal (Poly Haven)", url: "https://polyhaven.com/a/rocky_ridge", use: "실사 사냥터 '용암 협곡' 하늘(HDRI) (CC0)" },
+  { title: "Teutonic Castle Moat", author: "Grzegorz Wronkowski (Poly Haven)", url: "https://polyhaven.com/a/teutonic_castle_moat", use: "실사 사냥터 '심연의 성' 하늘 · 성벽(HDRI) (CC0)" },
+  { title: "Forest Ground 01", author: "Rob Tuytel (Poly Haven)", url: "https://polyhaven.com/a/forrest_ground_01", use: "실사 사냥터 초원 땅 (CC0)" },
+  { title: "Sparse Grass", author: "Amal Kumar (Poly Haven)", url: "https://polyhaven.com/a/sparse_grass", use: "실사 사냥터 숲 땅 (CC0)" },
+  { title: "Dirt Floor", author: "eye-candy.xyz (Poly Haven)", url: "https://polyhaven.com/a/dirt_floor", use: "실사 사냥터 초원 · 숲 흙길 (CC0)" },
+  { title: "Mossy Cobblestone", author: "Sơn Nguyễn (Poly Haven)", url: "https://polyhaven.com/a/mossy_cobblestone", use: "실사 사냥터 폐허 땅 (CC0)" },
+  { title: "Monastery Stone Floor", author: "Amal Kumar (Poly Haven)", url: "https://polyhaven.com/a/monastery_stone_floor", use: "실사 사냥터 폐허 돌길 (CC0)" },
+  { title: "Rock Ground 02", author: "Rob Tuytel (Poly Haven)", url: "https://polyhaven.com/a/rock_ground_02", use: "실사 사냥터 용암 협곡 땅 · 길 (CC0)" },
+  { title: "Cobblestone Floor 05", author: "Rob Tuytel (Poly Haven)", url: "https://polyhaven.com/a/cobblestone_floor_05", use: "실사 사냥터 심연의 성 땅 · 길 (CC0)" },
+  { title: "Grass Medium 01", author: "Rob Tuytel, Rico Cilliers (Poly Haven)", url: "https://polyhaven.com/a/grass_medium_01", use: "실사 사냥터 풀 (CC0)" },
+  { title: "Fern 02", author: "Rob Tuytel, Rico Cilliers (Poly Haven)", url: "https://polyhaven.com/a/fern_02", use: "실사 사냥터 고사리 (CC0)" },
+  { title: "Rock Moss Set 01", author: "Kless Gyzen (Poly Haven)", url: "https://polyhaven.com/a/rock_moss_set_01", use: "실사 사냥터 바위 · 길 위 자갈 (CC0)" },
+  { title: "Tree Stump 01", author: "Rob Tuytel (Poly Haven)", url: "https://polyhaven.com/a/tree_stump_01", use: "실사 사냥터 그루터기 (CC0)" },
 ];
 
-export const CREDIT_LICENSE = "CC BY 4.0(Quaternius · KayKit 는 CC0) — 우리 그림체(셀 음영 · 외곽선)로 다시 렌더해 바꿨다";
+export const CREDIT_LICENSE = "CC BY 4.0(Quaternius · KayKit · Poly Haven 는 CC0) — 우리 그림체(셀 음영 · 외곽선 · 실사)로 다시 렌더해 바꿨다";

@@ -18,7 +18,7 @@ installUiSfx();
 // PC 웹이면 폰 폭 기둥으로 — 첫 렌더 전에 클래스를 달아야 캔버스 · 레이아웃이 처음부터 맞는다
 installWebFrame();
 
-applyArtStyleClass();   // 그림체(셀 · 도트) — 첫 그리기 전에 html.art-pixel (ui/artStyle)
+applyArtStyleClass();   // 그림체(셀 · 도트 · 실사) — 첫 그리기 전에 html.art-pixel · art-real (ui/artStyle)
 bootGuard();   // 앞 실행이 켜자마자 죽었으면 이번엔 낮은 단계에서 시작 (ui/perfGovernor ③)
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

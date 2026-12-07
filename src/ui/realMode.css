@@ -1,0 +1,13 @@
+/* 실사 그림체 (2026-12-07, 사용자 "실사버전" → "그림체 선택지로 추가", ui/artStyle) — html.art-real 일 때만.
+   사냥터 하늘(backgrounds-real/<지역>.webp)과 바닥(ground-<지역>.webp)은 한 장면을 둘로 자른 사진이다(art-gen/blender/real_field.py).
+   바닥 비율을 1440:1252 로 잘라 두 장이 어느 화면에서든 같은 배율로 늘어나므로, 한쪽만 바꾸는 효과를 끄면 이음매가 없다:
+   - 하늘만 어둡게 · 바래게 하는 필터와 덧칠(fx-sprites.css · huntFocus.css) · 2% 확대(App.css) — 이음매에서 밝기 · 크기가 어긋났다
+   - 이음선 16px 색 띠(App.css .titans-ground::before) — 셀 그림 두 장을 녹이던 띠라 사진 위엔 줄로 보인다
+   - 바닥 위 모서리 그늘(fx-sprites.css 둥근 그늘) — 이음매 양 끝만 어두워진다. 아래쪽 그늘(글자 대비)은 남긴다
+   선택자는 huntFocus.css(.titans-layer:not(...) > .titans-field > …, 0,4,0)보다 세게 */
+html.art-real .titans-layer .titans-field > .titans-background { filter: none; transform: none; }
+html.art-real .titans-layer .titans-field > .titans-background::after { display: none; }
+html.art-real .titans-layer .titans-field.boss > .titans-background,
+html.art-real .titans-layer .titans-field.boss > .titans-ground { filter: saturate(1.1) brightness(.88); }
+html.art-real .titans-layer .titans-field > .titans-ground::before { display: none; }
+html.art-real .titans-layer .titans-field > .titans-ground::after { background: linear-gradient(180deg, transparent 58%, rgba(28, 14, 6, .26)); }

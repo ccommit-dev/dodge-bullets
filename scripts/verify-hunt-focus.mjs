@@ -5,6 +5,7 @@
  *    배경 채도 < 1 · 일반 전투엔 발판 고리 · 후광 숨김, 대장(.boss)이면 켜짐 · 가로 넘침 0
  * ② 셀: 시트 · 무기 · 배경이 셀 경로(titans/anim · gear · backgrounds) · 신화/초월 후광은 그림이 아니라 .ally-halo
  * ③ 도트: 설정 '그림체' 줄 · 도트면 html.art-pixel · 시트 anim-px · 무기 gear-px · 배경 backgrounds-px · pixelated · -px 404 없음
+ * ④ 실사(2026-12-07): html.art-real · 배경 backgrounds-real · 주인공 anim-real · 하늘 필터 · 이음선 꺼짐
  */
 import { launchBrowser } from "./launch-browser.mjs";
 const BASE = process.env.BASE ?? "http://localhost:5173", H = "mock-local-dev", now = Date.now();
@@ -97,7 +98,19 @@ const px = await page.evaluate(() => {
 ok("도트: html.art-pixel · 시트는 anim-px(초상 말고 셀 시트 없음)", /art-pixel/.test(px.html) && px.pxSheets > 0 && px.celSheets === 0, JSON.stringify(px));
 ok("도트: 무기 gear-px · 배경 backgrounds-px · pixelated", /gear-px\//.test(px.weapon) && /backgrounds-px\//.test(px.bg) && px.render === "pixelated" && px.allyRender === "pixelated", JSON.stringify({ w: px.weapon, bg: px.bg, r: px.render, a: px.allyRender }));
 await page.screenshot({ path: "art-gen/out/hunt-focus-pixel.png" });
-ok("도트 그림 404 없음", missing.length === 0, missing.slice(0, 6).join(" | "));
+// ── ④ 실사 (2026-12-07, 사용자 "실사버전" → "그림체 선택지로 추가") — 목록(ui/realAssets.ts)에 있는 칸만 *-real, 없는 칸은 셀.
+// 하늘 · 바닥은 한 장면을 자른 사진이라 하늘만 누르는 필터 · 이음선 띠가 꺼져야 이음매가 없다(ui/realMode.css)
+await seed(390, 844, { "dodgebullets:art-style": "real" });
+const real = await page.evaluate(() => {
+  const bg = document.querySelector(".titans-background"), g = document.querySelector(".titans-ground");
+  const uses = (frag) => [...document.querySelectorAll("[style], img")].filter((e) => (e.getAttribute("style") ?? "").includes(frag) || (e.getAttribute("src") ?? "").includes(frag)).length;
+  return { html: document.documentElement.className, bg: getComputedStyle(bg).backgroundImage, ground: getComputedStyle(g).backgroundImage, bgFilter: getComputedStyle(bg).filter, bgTf: getComputedStyle(bg).transform,
+    seam: getComputedStyle(g, "::before").display, hero: uses("anim-real/hero/"), px: uses("-px/") };
+});
+ok("실사: html.art-real · 하늘 · 바닥 backgrounds-real · 주인공 anim-real · 도트 경로 없음", /art-real/.test(real.html) && real.bg.includes("backgrounds-real/") && real.ground.includes("backgrounds-real/ground-") && real.hero > 0 && real.px === 0, JSON.stringify(real));
+ok("실사: 하늘만 누르는 필터 · 확대 · 이음선 띠 꺼짐(이음매)", real.bgFilter === "none" && real.bgTf === "none" && real.seam === "none", JSON.stringify({ f: real.bgFilter, t: real.bgTf, s: real.seam }));
+await page.screenshot({ path: "art-gen/out/hunt-focus-real.png" });
+ok("도트 · 실사 그림 404 없음", missing.length === 0, missing.slice(0, 6).join(" | "));
 ok("페이지 오류 없음", errors.length === 0, errors.join(" | "));
 await browser.close();
 for (const [s, n, d] of results) console.log(`${s} ${n}${d ? " — " + d : ""}`);

@@ -26,7 +26,10 @@ FLAT = os.environ.get('KK_FLAT', '1') == '1'   # 12-01 A안: 몸 색판 평면 �
 VARY = os.environ.get('KK_VARY', '1') == '1'   # 12-01 다양화: 옷 색에 동료 고유 색 · 등급별 목수건 · 배낭 · 망토(KK_VARY=0 이면 이전 그대로)
 if PIXEL:
     RR.RES = int(os.environ.get('PIXEL_RES', '89'))
-OUT = os.environ.get('B3D2_OUT') or os.path.join(RR.ROOT, 'art-gen', 'out', 'b3d2-px' if PIXEL else 'b3d2')
+# 실사 그림체 (2026-12-07) — REAL_ART=1: 머리 털 · 천 결(lib/realfur.realize_ally) · HDRI 조명으로 art-gen/out/b3d2-real 에(조립 assemble-anim2.mjs --real)
+REAL = os.environ.get('REAL_ART', '') == '1'
+REAL_HDRI = os.environ.get('REAL_HDRI') or os.path.join(RR.ROOT, 'art-gen', 'out', 'polyhaven', 'hdri', 'forest_slope', 'forest_slope.hdr')
+OUT = os.environ.get('B3D2_OUT') or os.path.join(RR.ROOT, 'art-gen', 'out', 'b3d2-px' if PIXEL else 'b3d2-real' if REAL else 'b3d2')
 KK = os.path.join(RR.ROOT, 'art-gen', 'out', 'kaykit')
 CHARS = os.path.join(KK, 'adventurers', 'KayKit_Adventurers_2.0_FREE', 'Characters', 'gltf')
 ITEMS = os.path.join(KK, 'adventurers', 'KayKit_Adventurers_2.0_FREE', 'Assets', 'gltf')
@@ -625,7 +628,14 @@ def render(ally_id):
     scene = bpy.context.scene
     if PIXEL:
         scene.cycles.filter_width = 0.01
-    if TOON.enabled():
+    if REAL:   # 셀 재질 대신 — 셀 조명은 HDRI 와 겹쳐 반으로
+        from lib import realfur as RF
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT':
+                o.data.energy *= 0.45
+        RF.NOSE[0] = None
+        RF.realize_ally(meshes, REAL_HDRI)
+    elif TOON.enabled():
         TOON.apply(scene)
     outdir = os.path.join(OUT, ally_id)
     os.makedirs(outdir, exist_ok=True)

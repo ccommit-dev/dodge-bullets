@@ -24,7 +24,11 @@ from lib import toon as TOON   # 셀 그림결(ART_STYLE=toon, 2026-11-17)
 PIXEL = os.environ.get('ART_STYLE', '') == 'pixel'
 if PIXEL:
     RR.RES = int(os.environ.get('PIXEL_RES', '89'))
-OUT = os.environ.get('B3D2_OUT') or os.path.join(RR.ROOT, 'art-gen', 'out', 'b3d2-px' if PIXEL else 'b3d2')
+# 실사 그림체 (2026-12-07, 사용자 "실사버전" → "털 비버로 진행") — REAL_ART=1: 같은 리그 · 같은 자세 · 같은 카메라에 진짜 털(lib/realfur)과
+# HDRI 조명을 입혀 art-gen/out/b3d2-real 에 쓴다. 칸 · 앵커 · 배율은 셀 그림과 같아 게임 쪽 표를 그대로 쓴다. 조립은 assemble-anim2.mjs --real
+REAL = os.environ.get('REAL_ART', '') == '1'
+REAL_HDRI = os.environ.get('REAL_HDRI') or os.path.join(RR.ROOT, 'art-gen', 'out', 'polyhaven', 'hdri', 'forest_slope', 'forest_slope.hdr')
+OUT = os.environ.get('B3D2_OUT') or os.path.join(RR.ROOT, 'art-gen', 'out', 'b3d2-px' if PIXEL else 'b3d2-real' if REAL else 'b3d2')
 # 주인공 무기 손 = 왼손(적 쪽) — 2판 공격은 왼손으로 휘두른다(anim2.MAIN_LEFT_ROLES 설명). 게임은 hand 앵커에 무기 그림을 얹는다
 HERO_PARTS2 = dict(RR.HERO_PARTS)
 HERO_PARTS2['hand'] = ('hand.L', tuple(BV.HAND_L), tuple(BV.HAND_L + Vector((0, 0, 0.2))))
@@ -38,7 +42,14 @@ def render_actions(rig, actions, pose_fn, outdir, cam, base_yaw, sign=1, parts=N
     scene = bpy.context.scene
     if PIXEL:
         scene.cycles.filter_width = 0.01   # 픽셀마다 한 점 — 가장자리 반투명 섞임이 없게
-    if TOON.enabled():   # 장면을 다 지은 뒤 재질을 셀로(lib/toon) — 주인공 · 동료 · 몬스터 · 탈것 모두 이 함수를 지난다
+    if REAL:   # 셀 재질 대신 털 · 젖은 눈 · 비늘 꼬리(lib/realfur) — 셀 조명은 HDRI 와 겹쳐 반으로
+        from lib import realfur as RF
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT':
+                o.data.energy *= 0.45
+        RF.NOSE[0] = None
+        RF.realize(scene, REAL_HDRI)
+    elif TOON.enabled():   # 장면을 다 지은 뒤 재질을 셀로(lib/toon) — 주인공 · 동료 · 몬스터 · 탈것 모두 이 함수를 지난다
         TOON.apply(scene)
     meta = {'res': RR.RES, 'actions': {}}
     for action, poses in actions.items():

@@ -29,6 +29,7 @@ import "./ui/upgradeGlow.css";   // 2026-11-17 강화가 눈에 보이게 — �
 import "./ui/gearRunes.css";   // 2026-11-17 세트 파츠 룬 홈 — 홈 세 칸 · 후보 세 장 · 공명 빛 (맨 뒤)
 import "./ui/huntFocus.css";   // 2026-11-17 사냥 화면 집중 — 큰 무대 · 얇은 HUD 띠 · 성장 판 서랍 · 캐릭터 1.5배 (맨 뒤)
 import "./ui/pixelMode.css";   // 2026-11-17 도트 그림체 — html.art-pixel 일 때 시트 · 배경을 번지지 않게 (맨 뒤)
+import "./ui/realMode.css";   // 2026-12-07 실사 그림체 — html.art-real 일 때 사냥터 하늘 · 바닥 사진의 이음매를 잇는다
 import "./ui/card-grid.css";   // 2026-11-18 카드 격자 · 출전 무대 — 등급색 정사각 카드 · 받침대 위 동료 · 오두막 무대 배경 (맨 뒤)
 import "./ui/skill-grid.css";   // 2026-11-18 스킬 탭 단순화 1판 — 3열 아이콘 판 · 접힌 판엔 이름 · Lv · 장착 · 카드 · 단추 하나 (맨 뒤)
 import "./ui/codexCompact.css";   // 2026-11-19 도감 촘촘하게 — 4열 · 꽉 찬 등급 타일 · 캐릭터 5장 초상 · 펫 · 칭호 (맨 뒤)
@@ -48,7 +49,7 @@ import "./ui/medalTiles.css";   // 2026-11-30 스킬 · 퀘스트 칸 = 남색 �
 import { haptic } from "./ui/haptics";
 import { subscribeAppVisibility } from "./ui/appLifecycle";
 import { assetUrl } from "./asset";
-import { getArtStyle, isPixelArt, setArtStyle } from "./ui/artStyle";
+import { ART_STYLE_LABEL, getArtStyle, isPixelArt, nextArtStyle, setArtStyle } from "./ui/artStyle";
 // 번들 분할: 비트·대장간·마이페이지·이벤트 센터는 첫 화면(사냥터)에 필요 없다 — 동적 import로 분리
 import { installChunkReload, withChunkReload } from "./ui/chunkReload";
 import { setBgmScene } from "./ui/bgm";
@@ -1902,17 +1903,18 @@ function App() {
                   <span>스킬 칸 위치</span>
                   <b>{dockLeft ? "왼쪽" : "주인공 곁"}</b>
                 </button>
-                {/* 그림체 (2026-11-17, /goal ③) — 셀(기본) · 도트. 바꾸면 다시 불러온다(ui/artStyle) */}
+                {/* 그림체 (2026-11-17, /goal ③) — 셀(기본) · 도트 · 실사(2026-12-07, 실사 그림이 있을 때만). 바꾸면 다시 불러온다(ui/artStyle) */}
                 <button
                   type="button"
                   role="menuitem"
                   className="settings-art-style"
-                  aria-pressed={getArtStyle() === "pixel"}
-                  onClick={() => { setSettingsOpen(false); showToast(getArtStyle() === "pixel" ? "셀 그림체로 바꿔요" : "도트 그림체로 바꿔요", 1200); window.setTimeout(() => setArtStyle(getArtStyle() === "pixel" ? "cel" : "pixel"), 250); }}
-                  title="셀: 평면 색 · 굵은 외곽선(기본) / 도트: 같은 캐릭터를 낮은 해상도 도트로"
+                  aria-pressed={getArtStyle() !== "cel"}
+                  data-art={getArtStyle()}
+                  onClick={() => { const next = nextArtStyle(); setSettingsOpen(false); showToast(`${ART_STYLE_LABEL[next]} 그림체로 바꿔요`, 1200); window.setTimeout(() => setArtStyle(next), 250); }}
+                  title="셀: 평면 색 · 굵은 외곽선(기본) / 실사: 털 · 사진 질감(그림이 있는 칸만) / 도트: 같은 캐릭터를 낮은 해상도 도트로"
                 >
                   <span>그림체</span>
-                  <b>{getArtStyle() === "pixel" ? "도트" : "셀"}</b>
+                  <b>{ART_STYLE_LABEL[getArtStyle()]}</b>
                 </button>
                 <button
                   type="button"

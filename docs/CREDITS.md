@@ -2,6 +2,30 @@
 
 게임 안에서는 설정 → 더 보기 → **외부 그림 크레딧**에서 볼 수 있다(`src/ui/credits.ts` — 이 문서와 같이 고친다).
 
+## Poly Haven — 실사 그림체 사냥터 (CC0, 2026-12-07 받음)
+
+설정의 그림체 '실사'(사용자 "실사버전" → "그림체 선택지로 추가")에서 쓰는 사냥터 하늘 · 땅 · 풀 · 바위. 지역마다 한 장면을 굽고 하늘 · 바닥 두 장으로 자른다(`art-gen/blender/real_field.py` → `scripts/assemble-real-field.mjs`).
+받은 곳 https://polyhaven.com (공식 API 의 주소 · 크기 · md5 로 받음) → `art-gen/out/polyhaven/` (저장소 밖). CC0 라 표기 의무는 없지만 감사 표기.
+
+| 게임 안 | 원본 | 작가 | 주소 |
+|---|---|---|---|
+| 실사 사냥터 '새벽 초원' 하늘 · 먼 나무(HDRI) | Evening Meadow | Alexander Scholten | https://polyhaven.com/a/evening_meadow |
+| 실사 사냥터 '그림자 숲' 하늘 · 숲, 실사 캐릭터 조명(HDRI) | Forest Slope | Andreas Mischok | https://polyhaven.com/a/forest_slope |
+| 실사 사냥터 '붉은 폐허' 하늘 · 무너진 수도원(HDRI) | Bellapais Abbey Ruins | Jarod Guest, Dimitrios Savva | https://polyhaven.com/a/bellapais_abbey_ruins |
+| 실사 사냥터 '용암 협곡' 하늘(HDRI) | Rocky Ridge | Greg Zaal | https://polyhaven.com/a/rocky_ridge |
+| 실사 사냥터 '심연의 성' 하늘 · 성벽(HDRI) | Teutonic Castle Moat | Grzegorz Wronkowski | https://polyhaven.com/a/teutonic_castle_moat |
+| 실사 사냥터 초원 땅 | Forest Ground 01 | Rob Tuytel | https://polyhaven.com/a/forrest_ground_01 |
+| 실사 사냥터 숲 땅 | Sparse Grass | Amal Kumar | https://polyhaven.com/a/sparse_grass |
+| 실사 사냥터 초원 · 숲 흙길 | Dirt Floor | eye-candy.xyz | https://polyhaven.com/a/dirt_floor |
+| 실사 사냥터 폐허 땅 | Mossy Cobblestone | Sơn Nguyễn | https://polyhaven.com/a/mossy_cobblestone |
+| 실사 사냥터 폐허 돌길 | Monastery Stone Floor | Amal Kumar | https://polyhaven.com/a/monastery_stone_floor |
+| 실사 사냥터 용암 협곡 땅 · 길 | Rock Ground 02 | Rob Tuytel | https://polyhaven.com/a/rock_ground_02 |
+| 실사 사냥터 심연의 성 땅 · 길 | Cobblestone Floor 05 | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_05 |
+| 실사 사냥터 풀 | Grass Medium 01 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/grass_medium_01 |
+| 실사 사냥터 고사리 | Fern 02 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fern_02 |
+| 실사 사냥터 바위 · 길 위 자갈 | Rock Moss Set 01 | Kless Gyzen | https://polyhaven.com/a/rock_moss_set_01 |
+| 실사 사냥터 그루터기 | Tree Stump 01 | Rob Tuytel | https://polyhaven.com/a/tree_stump_01 |
+
 ## KayKit — Adventurers · Character Animations (CC0, 2026-11-30 받음)
 
 동료 58명과 동료 스킨의 몸 · 옷 · 갑옷 · 무기 · 동작을 Kay Lousberg 의 KayKit 두 묶음으로 바꿨다 — 사용자 "동료리소스 실제 조금더 좋은걸로" → KayKit, 이어서 "사람이 아닌 비버로 · 주인공 캐릭터 풍이랑 맞게".
