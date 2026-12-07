@@ -179,11 +179,11 @@ if (FG.length === 3) {
   await compose.setContent(`<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${BASE}fonts/jua.css"><style>
     html,body{margin:0;width:1024px;height:500px;overflow:hidden;font-family:'Jua',sans-serif}
     body{background:radial-gradient(circle at 75% 40%,#d9a04f 0%,#8a5a2b 45%,#3b2414 100%)}
-    .t{position:absolute;left:52px;top:150px;font-size:88px;color:#fff3d6;text-shadow:0 6px 0 #2a170b;white-space:nowrap}
-    .s{position:absolute;left:56px;top:262px;font-size:34px;color:#ffd58a}
+    .t{position:absolute;left:48px;top:140px;font-size:68px;color:#fff3d6;text-shadow:0 6px 0 #2a170b;white-space:nowrap}
+    .s{position:absolute;left:52px;top:236px;font-size:30px;line-height:1.35;color:#ffd58a}
     .ph{position:absolute;top:0;width:200px;height:356px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 7px #2a170b,0 18px 40px rgba(0,0,0,.45)}
     .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
-  </style></head><body><div class="t">비버 키우기</div><div class="s">방치형 비트 디펜스</div>
+  </style></head><body><div class="t">DODGE LAB</div><div class="s">비버 키우기<br>방치형 비트 디펜스</div>
     <div class="ph" style="left:470px;top:96px;transform:rotate(-6deg)"><img src="${imgs[1]}"></div>
     <div class="ph" style="left:784px;top:96px;transform:rotate(6deg)"><img src="${imgs[2]}"></div>
     <div class="ph" style="left:626px;top:62px;width:216px;height:384px;z-index:2"><img src="${imgs[0]}"></div>
