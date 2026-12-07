@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -35,4 +36,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 햅틱(navigator.vibrate) — 없으면 WebView 가 조용히 무시해 웹(크롬)과 손맛이 달랐다 (2026-10-02). 일반 권한이라 묻지 않는다 -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 정확한 알람 권한은 뺀다 (2026-12-07, docs/LAUNCH.md §3) — @capacitor/local-notifications 가 합쳐 넣지만 복귀 알림은 isExactNotification:false(game/native.ts)라 쓰지 않는다.
+         Android 14+ 는 기본 거부이고, 알람 · 캘린더 앱이 아니면 쓰지 말라는 권장이다 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

@@ -76,7 +76,7 @@ Day 15~     ┃ 승인 메일(며칠 걸릴 수 있다) → 출시 점검(§5) �
 | 대상 API | 새 앱 · 업데이트는 **Android 16(API 36)**, 2026-08-31부터 ([Play 도움말](https://support.google.com/googleplay/android-developer/answer/11926878)) | `android/variables.gradle` targetSdk **36** · compileSdk 36 · minSdk 24 | 통과 |
 | 결제 라이브러리 | 최신 Play Billing(구버전은 막힌다 — 버전 기한 확인 필요) | `@capgo/native-purchases` 8.8.1 → `billingclient:billing:9.1.0` | 통과로 보임 |
 | 16 KB 페이지 크기 | 네이티브 라이브러리(.so)를 싣는 앱 대상 | 앱 코드에 .so 없음. 플러그인 의존성이 싣는지는 첫 AAB 의 콘솔 "앱 번들 탐색기" 경고로 확인 | 첫 AAB 에서 확인 |
-| **정확한 알람 권한** | `SCHEDULE_EXACT_ALARM` 은 Android 14+ 에서 기본 거부, 알람 · 캘린더가 핵심인 앱이 아니면 쓰지 않길 권한다 ([Android 14 변경](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)) | `@capacitor/local-notifications` 가 `SCHEDULE_EXACT_ALARM` · `POST_NOTIFICATIONS` · `RECEIVE_BOOT_COMPLETED` · `WAKE_LOCK` 을 매니페스트에 합친다 | **[결정]** 복귀 알림(보스 재도전 30분 · 핫타임 등)은 몇 분 늦어도 된다 → 매니페스트에서 `tools:node="remove"` 로 빼고 기기에서 알림이 오는지 확인하길 권한다 |
+| **정확한 알람 권한** | `SCHEDULE_EXACT_ALARM` 은 Android 14+ 에서 기본 거부, 알람 · 캘린더가 핵심인 앱이 아니면 쓰지 않길 권한다 ([Android 14 변경](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)) | `@capacitor/local-notifications` 가 `SCHEDULE_EXACT_ALARM` · `POST_NOTIFICATIONS` · `RECEIVE_BOOT_COMPLETED` · `WAKE_LOCK` 을 매니페스트에 합친다 | **[완료 2026-12-07]** 매니페스트에서 `tools:node="remove"` 로 뺐다 — 복귀 알림은 원래 `isExactNotification:false`(game/native.ts)라 동작은 그대로. 합친 매니페스트 권한: INTERNET · VIBRATE · POST_NOTIFICATIONS · RECEIVE_BOOT_COMPLETED · WAKE_LOCK (+ cap sync 뒤 결제 라이브러리의 BILLING) |
 | 권한 | 최소 권한 | `INTERNET` · `VIBRATE` + 위 알림 권한 | 통과 |
 | 버전 | versionCode 단조 증가 | `package.json` 0.1.0 → versionCode 100 | 출시 때 **1.0.0**(versionCode 10000) — `npm version major` 는 출시 커밋에서 |
 | 출시 빌드 우회 제거 | 테스트 모드 · 무료 구매가 번들에 없어야 | **[완료]** `check-release-build.mjs` 매 푸시 | 통과 |
@@ -154,7 +154,7 @@ Day 15~     ┃ 승인 메일(며칠 걸릴 수 있다) → 출시 점검(§5) �
 |---|---|---|---|
 | 스크린샷 6장 | 1080×1920 세로, 장마다 문구 한 줄 | `store/play/screenshots/01-hunt.png` … `06-shop.png` | `node scripts/store-capture.mjs` — 출시 빌드를 저장소 밖에 만들어 찍는다. 그림이 바뀌면 다시 돌린다 |
 | 대표 이미지 | 1024×500 | `store/play/feature-graphic.png` | 같은 스크립트 |
-| 아이콘 | 512×512 PNG | `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher*.png` 원본에서 | 지금 아이콘이 지금 그림체와 맞는지 확인 **[결정]** |
+| 아이콘 | 512×512 PNG(알파 없음 · 모서리 둥글리기는 플레이가 한다) | `store/play/icon-512.png` | `icons/icon-512.webp` 의 투명 모서리를 아이콘 배경 그라데이션으로 채움(2026-12-07) |
 | 문구 | 이름 30자 · 짧은 설명 80자 · 설명 4000자 | `store/listing.md` | 출시 전 숫자(동료 수 등)를 소스와 다시 맞춘다 |
 | 트레일러(선택) | 유튜브 링크 | — | 숏폼 파이프라인(docs/REELS.md)으로 30초. 출시 후로 미뤄도 된다 |
 
