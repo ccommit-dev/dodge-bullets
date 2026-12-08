@@ -863,6 +863,15 @@ footer {
 footer .logo {
   color: var(--text);
 }
+footer .footer-links {
+  margin: 0;
+  font-size: 12px;
+}
+footer .footer-links a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .reveal {
   opacity: 0;
   transform: translateY(26px);
