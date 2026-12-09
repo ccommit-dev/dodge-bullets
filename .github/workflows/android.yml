@@ -5,7 +5,7 @@ name: Android Build
 #
 # release-aab job은 Secrets 4개가 등록된 경우에만 실제 서명 빌드를 수행한다:
 #   KEYSTORE_BASE64  — base64 -w0 android/dodgelab-upload.keystore 결과
-#   KEYSTORE_PASSWORD / KEY_ALIAS(=dodgelab) / KEY_PASSWORD
+#   KEYSTORE_PASSWORD / KEY_ALIAS(=dodgelab) / KEY_PASSWORD(없으면 KEYSTORE_PASSWORD — PKCS12 는 같은 값)
 # Secrets가 없으면 job이 스스로 스킵되므로 등록 전에도 워크플로는 깨지지 않는다.
 on:
   push:
@@ -144,16 +144,23 @@ jobs:
         if: env.HAS_KEYSTORE == 'true'
         run: node scripts/check-release-build.mjs dist
 
+      # 비밀값은 env 로 넘긴다 — 따옴표 없는 heredoc 에 바로 넣으면 $ · ` 가 셸에서 바뀐다
+      # PKCS12 keystore 는 key 비밀번호 = store 비밀번호라 KEY_PASSWORD 가 없으면 KEYSTORE_PASSWORD 를 쓴다
       - name: Decode keystore
         if: env.HAS_KEYSTORE == 'true'
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/dodgelab-upload.keystore
-          cat > android/key.properties <<EOF
-          storeFile=../dodgelab-upload.keystore
-          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          EOF
+          printf '%s' "$KS_B64" | base64 -d > android/dodgelab-upload.keystore
+          {
+            echo "storeFile=../dodgelab-upload.keystore"
+            printf 'storePassword=%s\n' "$KS_PASS"
+            printf 'keyAlias=%s\n' "$KS_ALIAS"
+            printf 'keyPassword=%s\n' "$KS_KEYPASS"
+          } > android/key.properties
 
       - name: Build signed release bundle
         if: env.HAS_KEYSTORE == 'true'
