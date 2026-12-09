@@ -61,7 +61,7 @@ Day 15~     ┃ 승인 메일(며칠 걸릴 수 있다) → 출시 점검(§5) �
 | 3 | 게임제작업(필요하면 게임배급업) 등록 | 관할 시 · 군 · 구청 · [게임물관리위원회](https://www.grac.or.kr) 안내 | 1인 · 앱 마켓 유통일 때 대상 여부 확인 필요 |
 | 4 | 통신판매업 신고 | [정부24](https://www.gov.kr) | 스토어 인앱결제만 쓸 때 필요 여부가 갈린다 — 확인 필요 |
 | 5 | 플레이 판매자 프로필 · 정산 계좌 · 세금 정보 | Play Console › 설정 › 결제 프로필 | 이게 있어야 인앱 상품을 활성화할 수 있다 |
-| 6 | 서명 키 · GitHub Secrets 4개 · 플레이 앱 서명 | RELEASE.md §2 | **[저장소]** `scripts/make-upload-keystore.sh` 준비됨 |
+| 6 | 서명 키 · GitHub Secrets · 플레이 앱 서명 | RELEASE.md §2 | **[완료 2026-12-09]** 업로드 키 다시 만듦(`~/dodgelab-upload.keystore`, 옛 키는 `.old` — 플레이에 올린 적 없음) · Secrets 3개(`KEY_PASSWORD` 는 선택 — 없으면 `KEYSTORE_PASSWORD`). 플레이 앱 서명은 첫 업로드 때 |
 | 7 | 인앱 상품 등록(CSV 가져오기) · 라이선스 테스터 | PAYMENTS.md | **[완료]** `store/play-in-app-products.csv` |
 
 - 게임 등급: 구글 플레이는 IARC 설문으로 등급을 매긴다(콘솔 › 앱 콘텐츠). 국내 별도 등급분류가 필요한 경우인지 확인 필요.
@@ -81,7 +81,7 @@ Day 15~     ┃ 승인 메일(며칠 걸릴 수 있다) → 출시 점검(§5) �
 | 버전 | versionCode 단조 증가 | `package.json` 0.1.0 → versionCode 100 | 출시 때 **1.0.0**(versionCode 10000) — `npm version major` 는 출시 커밋에서 |
 | 출시 빌드 우회 제거 | 테스트 모드 · 무료 구매가 번들에 없어야 | **[완료]** `check-release-build.mjs` 매 푸시 | 통과 |
 | 출시 빌드의 외부 접속 | 데이터 보안 답과 맞아야 | 출시 번들이 부르는 외부 주소는 크레딧 링크 글자뿐(sketchfab · quaternius · kaylousberg). 온라인 서버 주소(`VITE_ONLINE_URL`)는 Pages 빌드에만 들어간다 | 데이터 수집 없음 답과 맞음 |
-| 서명 AAB | — | CI `release-aab` 잡이 Secrets 없으면 건너뛴다 | Secrets 넣은 뒤 첫 AAB |
+| 서명 AAB | — | CI `release-aab` 잡 → 아티팩트 `dodgelab-release-aab`(30일) | **[완료 2026-12-09]** 첫 서명 AAB 183.8MB(아티팩트 zip 기준). 플레이 기본 모듈 다운로드 한도 200MB 에 가깝다 — 내부 테스트 업로드 때 콘솔이 보여 주는 다운로드 크기를 확인 |
 
 ---
 
