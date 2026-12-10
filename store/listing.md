@@ -108,7 +108,7 @@
 | 항목 | 값 |
 |---|---|
 | 웹사이트 | https://ccommit-dev.github.io/dodge-bullets/ (DODGE LAB 소개 · 처리방침 · 웹 체험판) |
-| 이메일 | {공개할 지원 이메일 — 사용자가 정함} |
+| 이메일 | topojs@gmail.com |
 | 전화(선택) | 비움 |
 
 ## 첫 출시 노트 (ko-KR, 500자 이내)
