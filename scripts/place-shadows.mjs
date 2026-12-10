@@ -1,28 +1,22 @@
 /**
- * 랭크 시험 그림자 상대 원화 배치 — art-gen/out/char-shadow-<id>-idle.png → public/titans/generated/shadow/<id>.png (높이 512, 트림).
+ * 랭크 시험 그림자 상대 초상 배치 — 지금 동료 전투 시트(public/titans/anim/allies/<동료>.webp)의 대기 첫 칸 → public/titans/generated/shadow/<직업>.png (트림).
  *   node scripts/place-shadows.mjs
- * 화면에서는 어두운 보라 톤(그림자)으로 표시된다 — events/shadowArena.ts shadowPortrait().
+ * 화면에서는 어두운 보라 톤(그림자)으로 표시된다 — events/shadowArena.ts shadowPortrait() · idle.css .shadow-portrait.
+ * 2026-12-10: 10월 SDXL 보라 비버(art-gen/out/char-shadow-*)가 동료 그림 교체 뒤에도 남아 있었다 — 직업에 맞는 무기를 든 지금 동료로 바꾼다.
+ * 그림자 상대는 적이라 왼쪽을 본다(동료 시트는 오른쪽) — 좌우를 뒤집는다.
  */
-import { existsSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 
-/** 가장 큰 알파 연결 성분만 남긴다 — 생성물에 떠 있는 작은 파편(무기 조각·먼지)을 지운다 */
-async function largestComponent(buf) {
-  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const W = info.width, H = info.height, seen = new Uint8Array(W * H); let best = null; const stack = [];
-  for (let st = 0; st < W * H; st += 1) { if (seen[st] || data[st * 4 + 3] <= 40) continue; const comp = []; stack.push(st); seen[st] = 1; while (stack.length) { const i = stack.pop(); comp.push(i); const x = i % W, y = (i - x) / W; for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!seen[j] && data[j * 4 + 3] > 40) { seen[j] = 1; stack.push(j); } } } if (!best || comp.length > best.length) best = comp; }
-  const keep = new Uint8Array(W * H); for (const i of best) keep[i] = 1;
-  let x0 = W, y0 = H, x1 = 0, y1 = 0; for (const i of best) { const x = i % W, y = (i - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) { const i = y * W + x; if (keep[i]) continue; if (x >= x0 - 8 && x <= x1 + 8 && y >= y0 - 8 && y <= y1 + 8) continue; data[i * 4 + 3] = 0; }
-  return sharp(data, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
-}
-const IDS = ["swordsman", "tracker", "ascetic", "gatekeeper", "wanderer", "executor", "observer", "blacksmith"];
+const COLS = 8, ROWS = 4;   // art-gen/anim-layout.json ally — SpriteArt ALLY_LAYOUT_COLS · ROWS
+/** 직업 명사(shadowArena PORTRAIT) → 그 무기를 든 동료 */
+const MAP = { swordsman: "storm", tracker: "gugu", ascetic: "sage", gatekeeper: "haha", wanderer: "toto", executor: "titan", observer: "tide", blacksmith: "anvil" };
 mkdirSync("public/titans/generated/shadow", { recursive: true });
-let n = 0;
-for (const id of IDS) {
-  const src = `art-gen/out/char-shadow-${id}-idle.png`;
-  if (!existsSync(src)) { console.log("skip", id); continue; }
-  await sharp(await largestComponent(await sharp(src).png().toBuffer())).trim({ threshold: 12 }).resize({ height: 512, fit: "inside" }).png({ compressionLevel: 9, palette: true }).toFile(`public/titans/generated/shadow/${id}.png`);
-  n += 1; console.log("placed", id);
+for (const [job, ally] of Object.entries(MAP)) {
+  const src = `public/titans/anim/allies/${ally}.webp`;
+  const { width, height } = await sharp(src).metadata();
+  const cell = await sharp(src).extract({ left: 0, top: 0, width: Math.floor(width / COLS), height: Math.floor(height / ROWS) }).png().toBuffer();
+  const trimmed = await sharp(cell).trim({ threshold: 1 }).png().toBuffer();
+  await sharp(trimmed).flop().extend({ top: 4, bottom: 4, left: 4, right: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toFile(`public/titans/generated/shadow/${job}.png`);
+  console.log("placed", job, "←", ally);
 }
-console.log(`${n} shadows placed`);
