@@ -37,21 +37,22 @@ const ok = (name, cond, detail = "") => results.push([cond ? "PASS" : "FAIL", na
 
 // ── 비트: 레벨 사다리 ──
 const T = tracks.BEAT_TRACKS;
-ok("비트 16곡 · 레벨 1~10 · 사다리 오름차순", T.length === 16 && T.every((t) => t.level >= 1 && t.level <= 10) && T.every((t, i) => i === 0 || t.level >= T[i - 1].level), T.map((t) => `${t.id}:${t.level}`).join(" "));
-ok("첫 곡 = 레벨 1 (black-city-beat) · 마지막 = 레벨 10 (strawberry-lemonade)", T[0].id === "black-city-beat" && T[T.length - 1].id === "strawberry-lemonade");
+ok("비트 12곡(2026-12-10 라이선스 곡 교체) · 레벨 1~10 · 사다리 오름차순", T.length === 12 && T.every((t) => t.level >= 1 && t.level <= 10) && T.every((t, i) => i === 0 || t.level >= T[i - 1].level), T.map((t) => `${t.id}:${t.level}`).join(" "));
+ok("첫 곡 = 레벨 1 (glockenspiel-garden) · 마지막 = 레벨 10 (siege-engines)", T[0].id === "glockenspiel-garden" && T[T.length - 1].id === "siege-engines");
+ok("비트 곡은 라이선스 기록이 있는 파일만 (o2jam 없음)", T.every((t) => !t.audioFile.startsWith("o2jam/")), T.map((t) => t.audioFile).join(" "));
 ok("판정 임계: EASY < NORMAL < HARD", tracks.JUDGE_THRESHOLDS.easy[0] < tracks.JUDGE_THRESHOLDS.medium[0] && tracks.JUDGE_THRESHOLDS.medium[0] < tracks.JUDGE_THRESHOLDS.hard[0]);
 ok("등급 S/A/B/C 경계 90/75/55", tracks.gradeOf(0.9) === "S" && tracks.gradeOf(0.89) === "A" && tracks.gradeOf(0.75) === "A" && tracks.gradeOf(0.6) === "B" && tracks.gradeOf(0.5) === "C");
 // 같은 곡 난이도 변형별 노트 수 (스파이크 수) — EASY < NORMAL < HARD
-const base = T.find((t) => t.id === "azure-sky");
+const base = T.find((t) => t.id === "market-day-revel");
 const notes = (difficulty) => tracks.buildChart({ ...base, difficulty, subdivision: difficulty === "easy" ? 4 : difficulty === "medium" ? 8 : 16 }).filter((st) => st.spike).length;
 const nE = notes("easy"), nM = notes("medium"), nH = notes("hard");
-ok("azure-sky 노트 수 EASY < NORMAL < HARD", nE < nM && nM < nH, `${nE} < ${nM} < ${nH}`);
+ok("market-day-revel 노트 수 EASY < NORMAL < HARD", nE < nM && nM < nH, `${nE} < ${nM} < ${nH}`);
 // 등급 저장 · HARD 해금
 const p0 = rpg.emptyBeatRpg();
 const pB = rpg.applyLessonClear(p0, base, { perfectRatio: 0.6, isSpar: false, difficulty: "medium" });
-ok("NORMAL B 클리어 → grades[azure-sky:medium]=B · HARD 잠김", pB.grades["azure-sky:medium"] === "B" && !rpg.hardUnlocked(pB, base));
+ok("NORMAL B 클리어 → grades[market-day-revel:medium]=B · HARD 잠김", pB.grades["market-day-revel:medium"] === "B" && !rpg.hardUnlocked(pB, base));
 const pA = rpg.applyLessonClear(pB, base, { perfectRatio: 0.8, isSpar: false, difficulty: "medium" });
-ok("NORMAL A → HARD 해금 · 등급은 최고만 유지(다시 C여도 A)", rpg.hardUnlocked(pA, base) && rpg.applyLessonClear(pA, base, { perfectRatio: 0.3, isSpar: false, difficulty: "medium" }).grades["azure-sky:medium"] === "A");
+ok("NORMAL A → HARD 해금 · 등급은 최고만 유지(다시 C여도 A)", rpg.hardUnlocked(pA, base) && rpg.applyLessonClear(pA, base, { perfectRatio: 0.3, isSpar: false, difficulty: "medium" }).grades["market-day-revel:medium"] === "A");
 ok("hard 기본 곡은 HARD 즉시 열림", rpg.hardUnlocked(p0, T.find((t) => t.difficulty === "hard")));
 ok("정규화: 잘못된 등급 값 제거", Object.keys(rpg.normalizeBeatRpg({ grades: { "x:easy": "S", "y:hard": "Z" } }).grades).join() === "x:easy");
 
@@ -221,7 +222,7 @@ const mk = () => { const w = world.createWorld(390, 700, 1); world.applyStats(w,
   ok("effectiveLevel: 곡 레벨 ± 난이도 변형(EASY −2 · HARD +2), 1~10 클램프", tracks.effectiveLevel({ ...base, level: 5, difficulty: "easy" }) === 3 && tracks.effectiveLevel({ ...base, level: 5, difficulty: "hard" }) === 7 && tracks.effectiveLevel({ ...base, level: 10, difficulty: "hard" }) === 10);
   // 드릴: 레벨 7+ 드롭에 같은 레인 3연타가 존재
   const runs = (c) => { let best = 0, run = 0, prev = null; for (const st of c) { if (st.spike && st.section === "drop" && st.sound === prev) { run += 1; best = Math.max(best, run); } else run = st.spike ? 1 : 0; prev = st.spike ? st.sound : null; } return best; };
-  ok("레벨 7+(HARD azure-sky) 드롭에 같은 레인 3연타 드릴이 있다", runs(ch) >= 3, `max run ${runs(ch)}`);
+  ok("레벨 7+(HARD market-day-revel) 드롭에 같은 레인 3연타 드릴이 있다", runs(ch) >= 3, `max run ${runs(ch)}`);
   // 회복: PERFECT 4번 → HP +1 (상한 maxHp)
   const w = { hp: 5, maxHp: 7, healGauge: 0 };
   let healed = 0; for (let i = 0; i < 4; i += 1) if (bworld.gainHeal(w, 2)) healed += 1;
@@ -320,7 +321,7 @@ const mk = () => { const w = world.createWorld(390, 700, 1); world.applyStats(w,
   const perBarDrop = (difficulty) => dens(difficulty, "drop") * (difficulty === "easy" ? 4 : difficulty === "medium" ? 8 : 16);
   ok("드롭 마디당 노트: EASY < NORMAL < HARD", perBarDrop("easy") < perBarDrop("medium") && perBarDrop("medium") < perBarDrop("hard"), `${perBarDrop("easy").toFixed(1)} < ${perBarDrop("medium").toFixed(1)} < ${perBarDrop("hard").toFixed(1)}`);
   // 프레이즈 필: HARD 드롭에서 4마디째 마디의 노트 수가 나머지 마디 평균보다 많다 (스텝 100ms 이상인 곡)
-  const slow = T.find((t) => t.id === "black-city-beat");
+  const slow = T.find((t) => t.id === "glockenspiel-garden");
   const hard = tracks.buildChart({ ...slow, difficulty: "hard", subdivision: 16 });
   const perBar = []; for (let i = 0; i < hard.length; i += 16) perBar.push({ bar: i / 16, section: hard[i].section, n: hard.slice(i, i + 16).filter((x) => x.spike).length });
   const dropBars = perBar.filter((b) => b.section === "drop");

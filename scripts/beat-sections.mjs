@@ -56,7 +56,8 @@ for (const t of T.BEAT_TRACKS) {
   if (!existsSync(file)) { rows.push({ id: t.id, err: "오디오 없음" }); continue; }
   const s = pcm(file);
   const barSec = (240 / t.bpm);
-  const off = (t.audioOffsetMs ?? 0) / 1000;
+  // 채보 0번 스텝 = 곡의 첫 박(beatStartMs) — audioOffsetMs 는 채보 안의 무박 인트로라 여기서 더하지 않는다(2026-12-10)
+  const off = (t.beatStartMs ?? 0) / 1000;
   const e = [];
   for (let b = 0; b < t.bars; b += 1) {
     const a = Math.floor((off + b * barSec) * SR), z = Math.min(s.length, Math.floor((off + (b + 1) * barSec) * SR));

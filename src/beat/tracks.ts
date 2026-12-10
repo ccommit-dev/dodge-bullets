@@ -38,6 +38,8 @@ export type BeatTrackDef = {
   ringCount: 1 | 2;
   /** 곡의 무박 인트로 동안 필수 노트를 만들지 않는다. */
   audioOffsetMs?: number;
+  /** 곡 파일에서 첫 박이 놓인 시각(ms, 실측) — 채보 0번 스텝 = 이 시각. 박이 파일 0초에 딱 맞지 않는 곡을 맞춘다 */
+  beatStartMs?: number;
 };
 
 /**
@@ -159,26 +161,24 @@ function accentSpike(
   return eighth;
 }
 
+// 2026-12-10 출처 기록이 없는 o2jam 10곡을 빼고 라이선스 기록이 있는 ElevenLabs 곡으로 바꿈(docs/LAUNCH.md). BPM · 첫 박은 오디오 실측
 const TRACK_DEFS: BeatTrackDef[] = [
-  { id:"azure-sky", level: 5, name:"Azure Sky", audioFile:"o2jam/azure-sky.m4a", patternId:"eight-basic", bpm:130, subdivision:8, difficulty:"medium", bars:79, audioOffsetMs:1850, desc:"넓은 신스 구간과 상승 멜로디", lessonTitle:"AZURE SKY", lessonHint:"긴 호흡 뒤의 킥과 하이햇 교차를 읽으세요", reward:120, ringCount:2 },
-  { id:"cherry-pop", level: 3, name:"Cherry Pop", audioFile:"o2jam/cherry-pop.m4a", patternId:"boots-cats", bpm:123, subdivision:8, difficulty:"medium", bars:48, audioOffsetMs:620, desc:"팝 리듬의 경쾌한 백비트", lessonTitle:"CHERRY POP", lessonHint:"스네어 백비트에서 방어를 연결하세요", reward:105, ringCount:1 },
-  { id:"strawberry-lemonade", level: 10, name:"Strawberry Lemonade", audioFile:"o2jam/strawberry-lemonade.m4a", patternId:"sixteen-mix", bpm:165, subdivision:16, difficulty:"hard", bars:112, audioOffsetMs:480, desc:"빠른 전개와 연속 멜로디 러시", lessonTitle:"STRAWBERRY LEMONADE", lessonHint:"연타 사이 회피 노트를 놓치지 마세요", reward:180, ringCount:2 },
-  { id:"turkish-march", level: 6, name:"Turkish March", audioFile:"o2jam/turkish-march.m4a", patternId:"throat-trumpet", bpm:140, subdivision:8, difficulty:"medium", bars:68, audioOffsetMs:720, desc:"피아노 행진 악센트 전투", lessonTitle:"TURKISH MARCH", lessonHint:"피아노 프레이즈 끝의 스킬 노트를 노리세요", reward:145, ringCount:2 },
-  { id:"plasma-gun", level: 9, name:"Plasma Gun", audioFile:"o2jam/plasma-gun.m4a", patternId:"firebeat", bpm:160, subdivision:16, difficulty:"hard", bars:39, audioOffsetMs:300, desc:"짧고 강한 전자음 보스 러시", lessonTitle:"PLASMA GUN", lessonHint:"밀집 노트를 공격-회피-스킬로 연결하세요", reward:170, ringCount:2 },
-  { id:"dual-racing", level: 9, name:"Dual Racing RED vs BLUE", audioFile:"o2jam/dual-racing.m4a", patternId:"sixteen-mix", bpm:165, subdivision:16, difficulty:"hard", bars:79, audioOffsetMs:540, desc:"두 테마가 교차하는 고속 결전", lessonTitle:"DUAL RACING", lessonHint:"RED 공격과 BLUE 방어 구절을 교대하세요", reward:195, ringCount:2 },
-  { id:"black-city-beat", level: 1, name:"Black City Beat", audioFile:"o2jam/black-city-beat.m4a", patternId:"boots-cats", bpm:95, subdivision:8, difficulty:"easy", bars:43, audioOffsetMs:1100, desc:"묵직한 록 그루브 입문전", lessonTitle:"BLACK CITY BEAT", lessonHint:"느린 킥을 정확히 눌러 재료 콤보를 만드세요", reward:100, ringCount:1 },
-  { id:"andromeda", level: 8, name:"Andromeda", audioFile:"o2jam/andromeda.m4a", patternId:"firebeat", bpm:147, subdivision:16, difficulty:"hard", bars:75, audioOffsetMs:880, desc:"우주 신스와 고밀도 테크노", lessonTitle:"ANDROMEDA", lessonHint:"16비트 구간은 모든 노트보다 핵심 악센트를 우선하세요", reward:185, ringCount:2 },
-  { id:"one-more-time", level: 5, name:"1 More Time", audioFile:"o2jam/one-more-time.m4a", patternId:"eight-basic", bpm:125, subdivision:8, difficulty:"medium", bars:89, audioOffsetMs:900, desc:"반복 구절을 성장시키는 장기전", lessonTitle:"1 MORE TIME", lessonHint:"반복될수록 공격-방어 패턴이 확장됩니다", reward:155, ringCount:2 },
-  { id:"duel", level: 8, name:"Duel", audioFile:"o2jam/duel.m4a", patternId:"sixteen-mix", bpm:150, subdivision:16, difficulty:"hard", bars:77, audioOffsetMs:650, desc:"공격과 반격이 교차하는 결투", lessonTitle:"DUEL", lessonHint:"방어 직후 스킬 노트로 반격하세요", reward:190, ringCount:2 },
+  { id:"glockenspiel-garden", level: 1, name:"Glockenspiel Garden", audioFile:"bgm/glockenspiel-garden.mp3", patternId:"boots-cats", bpm:94, subdivision:8, difficulty:"easy", bars:20, beatStartMs:30, desc:"실로폰 정원의 느긋한 입문 박자", lessonTitle:"GLOCKENSPIEL GARDEN", lessonHint:"느린 강박부터 하나씩 맞추세요", reward:100, ringCount:1 },
+  { id:"toy-box-tune", level: 3, name:"Toy Box Tune", audioFile:"bgm/toy-box-tune.mp3", patternId:"boots-cats", bpm:109, subdivision:8, difficulty:"medium", bars:28, beatStartMs:3, desc:"장난감 상자의 통통 튀는 8분 리듬", lessonTitle:"TOY BOX TUNE", lessonHint:"뒷박 노트에서 방어를 이어 보세요", reward:105, ringCount:1 },
+  { id:"market-day-revel", level: 5, name:"Market Day Revel", audioFile:"bgm/market-day-revel.mp3", patternId:"eight-basic", bpm:126, subdivision:8, difficulty:"medium", bars:52, beatStartMs:30, desc:"장터 춤곡의 손뼉 박자 장기전", lessonTitle:"MARKET DAY REVEL", lessonHint:"손뼉 악센트에서 스킬 노트를 노리세요", reward:120, ringCount:2 },
+  { id:"alchemists-chamber", level: 6, name:"The Alchemist's Chamber", audioFile:"bgm/alchemists-chamber.mp3", patternId:"throat-trumpet", bpm:124, subdivision:8, difficulty:"medium", bars:56, audioOffsetMs:7700, beatStartMs:30, desc:"연금술 방의 신비로운 행진", lessonTitle:"ALCHEMIST'S CHAMBER", lessonHint:"조용한 도입 뒤 첫 강박부터 집중하세요", reward:145, ringCount:2 },
+  { id:"overture-final-battle", level: 9, name:"Overture to the Final Battle", audioFile:"bgm/overture-final-battle.mp3", patternId:"firebeat", bpm:120, subdivision:16, difficulty:"hard", bars:55, beatStartMs:10, desc:"관현악 결전의 고밀도 16비트", lessonTitle:"FINAL BATTLE", lessonHint:"금관 악센트를 공격-회피-스킬로 연결하세요", reward:185, ringCount:2 },
+  { id:"siege-engines", level: 10, name:"Siege Engines", audioFile:"bgm/siege-engines.mp3", patternId:"sixteen-mix", bpm:132, subdivision:16, difficulty:"hard", bars:66, audioOffsetMs:3600, beatStartMs:25, desc:"공성 북소리가 몰아치는 최종 수련", lessonTitle:"SIEGE ENGINES", lessonHint:"북 연타 사이 회피 노트를 놓치지 마세요", reward:195, ringCount:2 },
   {
     id: "cybernetic-overload", level: 2,
     name: "Cybernetic Overload",
     audioFile: "cybernetic-overload.mp3",
     patternId: "boots-cats",
-    bpm: 170,
+    bpm: 147,
     subdivision: 4,
     difficulty: "easy",
-    bars: 28,
+    bars: 24,
+    beatStartMs: 240,
     desc: "하드 트랜스의 강한 킥을 따라가는 입문 수련",
     lessonTitle: "CYBERNETIC OVERLOAD",
     lessonHint: "강박의 방향 노트부터 천천히 맞추세요",
@@ -190,10 +190,11 @@ const TRACK_DEFS: BeatTrackDef[] = [
     name: "Arcade Overdrive",
     audioFile: "arcade-overdrive.mp3",
     patternId: "eight-basic",
-    bpm: 128,
+    bpm: 150,
     subdivision: 4,
     difficulty: "easy",
-    bars: 24,
+    bars: 28,
+    beatStartMs: 233,
     desc: "신스웨이브 리듬을 읽는 레트로 아케이드 수련",
     lessonTitle: "ARCADE OVERDRIVE",
     lessonHint: "킥과 스네어의 교차 박자를 확인하세요",
@@ -205,10 +206,10 @@ const TRACK_DEFS: BeatTrackDef[] = [
     name: "Pixel Rush",
     audioFile: "pixel-rush.mp3",
     patternId: "firebeat",
-    bpm: 150,
+    bpm: 140,
     subdivision: 8,
     difficulty: "medium",
-    bars: 24,
+    bars: 22,
     desc: "빠른 칩튠 악센트에 맞춘 8비트 돌파전",
     lessonTitle: "PIXEL RUSH",
     lessonHint: "연속 노트 사이의 빈 박자를 놓치지 마세요",
@@ -220,10 +221,11 @@ const TRACK_DEFS: BeatTrackDef[] = [
     name: "Playful Pixels",
     audioFile: "playful-pixels.mp3",
     patternId: "boots-cats",
-    bpm: 120,
+    bpm: 130,
     subdivision: 8,
     difficulty: "medium",
-    bars: 24,
+    bars: 26,
+    beatStartMs: 40,
     desc: "경쾌한 멜로디의 엇박을 익히는 변칙 수련",
     lessonTitle: "PLAYFUL PIXELS",
     lessonHint: "색보다 방향을 먼저 읽고 입력하세요",
@@ -235,10 +237,11 @@ const TRACK_DEFS: BeatTrackDef[] = [
     name: "Happy Strum Day",
     audioFile: "happy-strum-day.mp3",
     patternId: "throat-trumpet",
-    bpm: 112,
+    bpm: 86,
     subdivision: 8,
     difficulty: "medium",
-    bars: 24,
+    bars: 18,
+    beatStartMs: 593,
     desc: "기타 스트럼과 박수 악센트를 교차하는 리듬 수련",
     lessonTitle: "HAPPY STRUM DAY",
     lessonHint: "백비트 노트를 정확하게 이어 피버를 채우세요",
@@ -250,10 +253,11 @@ const TRACK_DEFS: BeatTrackDef[] = [
     name: "Starlight Strut",
     audioFile: "starlight-strut.mp3",
     patternId: "sixteen-mix",
-    bpm: 124,
+    bpm: 120,
     subdivision: 16,
     difficulty: "hard",
-    bars: 28,
+    bars: 27,
+    beatStartMs: 15,
     desc: "스윙과 디스코 싱코페이션을 섞은 최종 수련",
     lessonTitle: "STARLIGHT STRUT",
     lessonHint: "16비트 구간에서도 필수 악센트만 정확히 노리세요",
@@ -282,6 +286,17 @@ export function isLastCampaignStage(index: number): boolean {
 
 export function stageCount(): number {
   return BEAT_CAMPAIGN.length;
+}
+
+/** 2026-12-10 곡 교체 전 16곡 사다리의 칸별 레벨 — 옛 저장의 열린 칸 번호를 새 사다리로 옮길 때만 쓴다 */
+const LEGACY_CAMPAIGN_LEVELS = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10] as const;
+
+/** 옛 사다리의 열린 칸 → 새 사다리에서 그 레벨까지 열린 마지막 칸 (같은 진행을 잃지도 앞질러 주지도 않게) */
+export function migrateLegacyBeatUnlock(oldIndex: number): number {
+  const level = LEGACY_CAMPAIGN_LEVELS[Math.max(0, Math.min(LEGACY_CAMPAIGN_LEVELS.length - 1, Math.floor(oldIndex)))];
+  let next = 0;
+  BEAT_TRACKS.forEach((t, i) => { if (t.level <= level) next = i; });
+  return next;
 }
 
 /** 곡별 결정론적 난수 — 같은 곡은 항상 같은 채보 (연습 가능성) */
@@ -313,38 +328,26 @@ export const SECTION_DENSITY: Record<BeatDifficulty, { intro: number; buildFrom:
  * 곡을 바꾸면 `node scripts/beat-sections.mjs --json` 결과로 다시 채운다(`--check` 가 0.06 넘게 어긋나면 알린다).
  */
 export const TRACK_SECTION_PROFILES: Record<string, [number, number, number, number]> = {
-  "black-city-beat": [0.12, 0.44, 0.72, 0.78],
+  // 2026-12-10 배경 음악 곡 (node scripts/beat-sections.mjs --json)
+  "glockenspiel-garden": [0.10, 0.25, 0.55, 0.80],
+  "toy-box-tune": [0.11, 0.71, 1.00, 1.00],
+  "market-day-revel": [0.10, 0.14, 0.40, 0.79],
+  "alchemists-chamber": [0.11, 0.71, 1.00, 1.00],
+  "overture-final-battle": [0.11, 0.45, 0.73, 0.79],
+  "siege-engines": [0.11, 0.32, 0.59, 0.77],
   "cybernetic-overload": [0.11, 0.39, 0.68, 0.79],
   "arcade-overdrive": [0.08, 0.71, 1.00, 1.00],
-  "cherry-pop": [0.10, 0.60, 0.88, 0.94],
   "playful-pixels": [0.13, 0.71, 1.00, 1.00],
   "pixel-rush": [0.08, 0.33, 0.63, 0.79],
   "happy-strum-day": [0.08, 0.25, 0.54, 0.79],
-  "azure-sky": [0.10, 0.35, 0.63, 0.78],
-  "one-more-time": [0.10, 0.58, 0.87, 0.93],
-  "turkish-march": [0.10, 0.35, 0.63, 0.78],
   "starlight-strut": [0.11, 0.15, 0.39, 0.79],
-  "andromeda": [0.11, 0.65, 0.93, 0.99],
-  "duel": [0.10, 0.47, 0.75, 0.81],
-  "plasma-gun": [0.10, 0.14, 0.41, 0.78],
-  "dual-racing": [0.10, 0.66, 0.94, 1.00],
-  "strawberry-lemonade": [0.10, 0.21, 0.49, 0.78],
 };
 
 /**
  * 대표곡 전용 수제 하이라이트 레인 모티프 — 드롭(클라이맥스) 구간에서 곡의 주제 선율·교차 감각을 손끝에 전달한다.
  */
 export const TRACK_DROP_MOTIFS: Record<string, Array<0 | 1 | 2 | 3>> = {
-  "black-city-beat": [0, 1, 0, 2, 0, 1, 3, 2],
-  "cherry-pop": [0, 1, 2, 1, 0, 3, 2, 1],
-  "azure-sky": [0, 2, 1, 3, 2, 0, 1, 3],
-  "turkish-march": [0, 1, 2, 3, 2, 1, 0, 3],
-  "plasma-gun": [0, 2, 3, 0, 1, 2, 3, 1],
-  "dual-racing": [0, 3, 0, 3, 1, 2, 1, 2],
-  "duel": [1, 3, 0, 2, 1, 3, 2, 0],
-  "andromeda": [0, 2, 1, 2, 3, 2, 1, 0],
   "starlight-strut": [0, 2, 1, 3, 0, 1, 2, 3],
-  "strawberry-lemonade": [2, 1, 0, 3, 1, 2, 3, 0],
 };
 
 export function sectionAtForTrack(trackId: string, bar: number, bars: number): NonNullable<BeatChartStep["section"]> {

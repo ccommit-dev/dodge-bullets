@@ -347,9 +347,9 @@ if (want("props")) {
   for (const k of ["bow", "staff"]) await sharp(`${OUT}/prop-bv-w-${k}.png`).trim({ threshold: 8 }).resize(72, 200, { fit: "contain", background: alpha }).png().toFile(`public/dodge/weapons/${k}.png`);
 }
 
-// ── 곡 커버 16 ──
+// ── 곡 커버 12 ──
 if (want("covers")) {
-  for (const id of ["azure-sky", "cherry-pop", "strawberry-lemonade", "turkish-march", "andromeda", "black-city-beat", "dual-racing", "duel", "one-more-time", "plasma-gun", "arcade-overdrive", "cybernetic-overload", "happy-strum-day", "pixel-rush", "playful-pixels", "starlight-strut"]) {
+  for (const id of ["glockenspiel-garden", "toy-box-tune", "market-day-revel", "alchemists-chamber", "overture-final-battle", "siege-engines", "arcade-overdrive", "cybernetic-overload", "happy-strum-day", "pixel-rush", "playful-pixels", "starlight-strut"]) {
     const src = `${OUT}/cover-bv-${id}.png`;
     if (!existsSync(src)) { console.log("skip cover", id); continue; }
     await sharp(src).resize(256, 256).png({ palette: true, quality: 90, compressionLevel: 9 }).toFile(`public/beat/covers/${id}.png`);

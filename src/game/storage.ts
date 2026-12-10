@@ -1,6 +1,7 @@
 import { emptyBeatCosmetics, normalizeBeatCosmetics } from "../beat/shop";
 import type { BeatCosmetics } from "../beat/types";
 import { emptyBeatRpg, normalizeBeatRpg, type BeatRpgProgress } from "../beat/rpg";
+import { migrateLegacyBeatUnlock } from "../beat/tracks";
 import { emptyShopLevels } from "./shop";
 import { storageGet, storageSet } from "./toss";
 import type { ShopLevels, ShopUpgradeId } from "./types";
@@ -153,14 +154,17 @@ export async function saveBeatCosmetics(
 export async function loadBeatUnlock(userHash: string): Promise<number> {
   const raw = await storageGet(beatUnlockKey(userHash));
   if (!raw) return 0;
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value >= 0 ? value : 0;
+  // "v2:n" = 2026-12-10 곡 교체 뒤 사다리의 칸. 숫자만 있으면 옛 16곡 사다리의 칸이라 레벨 기준으로 옮긴다
+  const v2 = raw.startsWith("v2:");
+  const value = Number.parseInt(v2 ? raw.slice(3) : raw, 10);
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return v2 ? value : migrateLegacyBeatUnlock(value);
 }
 
 export async function saveBeatUnlock(userHash: string, maxIndex: number): Promise<number> {
   const prev = await loadBeatUnlock(userHash);
   const next = Math.max(prev, Math.max(0, Math.floor(maxIndex)));
-  await storageSet(beatUnlockKey(userHash), String(next));
+  await storageSet(beatUnlockKey(userHash), `v2:${next}`);
   return next;
 }
 

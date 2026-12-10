@@ -67,7 +67,7 @@ for (const n of [1, 3]) { const buf = await sharp(`public/dodge/bg/s${n}.webp`).
 for (const a of ["basic", "fire", "ice", "bolt"]) await flat(`arrow:${a}`, `public/dodge/arrows/${a}.png`, 14);
 for (const k of ["fire", "ice", "meteor", "bolt", "holy"]) await flat(`skill:${k}`, `public/dodge/skills/${k}.png`, 72);
 { const buf = await sharp("public/beat/bg/stage.webp").png().toBuffer(); sprites["bg:beat"] = { src: "data:image/webp;base64," + (await sharp(buf).webp({ quality: 72 }).toBuffer()).toString("base64"), w: 720, h: 492 }; }
-await flat("cover:city", "public/beat/covers/black-city-beat.png", 96, { trim: false });
+await flat("cover:city", "public/beat/covers/glockenspiel-garden.png", 96, { trim: false });
 await flat("cover:arcade", "public/beat/covers/arcade-overdrive.png", 96, { trim: false });
 await flat("gear:shoulder-dragon", "public/titans/gear/shoulder-dragon.png", 110);
 // 탈것 · 유물 (2026-11-04) — 탈것은 몬스터 시트라 왼쪽을 본다, 오른쪽으로 뒤집는다
@@ -84,7 +84,7 @@ for (const id of ["moss-golem-clean", "moon-wolf-king-clean", "wolf-king-clean",
 { const buf = await sharp("public/titans/backgrounds/abyss-sm.webp").resize({ width: 720, height: 400, fit: "cover", position: "top" }).png().toBuffer(); sprites["bg:abyss"] = { src: "data:image/webp;base64," + (await sharp(buf).webp({ quality: 70 }).toBuffer()).toString("base64"), w: 720, h: 400 }; }
 for (const id of ["toto", "kiki", "momo", "bobo"]) await character(id, { idle: [0, 2, 4] }, 120);   // 첫 10연에 나오는 N 등급 동료
 for (const r of ["frost-horn", "lucky-coin", "reed-flute", "oak-shield", "moon-shell", "kingfisher-feather"]) if (existsSync(`public/titans/relics/${r}.png`)) await flat(`relic:${r}`, `public/titans/relics/${r}.png`, 76);
-if (existsSync("public/beat/covers/plasma-gun.png")) await flat("cover:plasma-gun", "public/beat/covers/plasma-gun.png", 96, { trim: false });
+if (existsSync("public/beat/covers/overture-final-battle.png")) await flat("cover:plasma-gun", "public/beat/covers/overture-final-battle.png", 96, { trim: false });
 await flat("gear:spear-3", existsSync("public/titans/gear/spear-3.png") ? "public/titans/gear/spear-3.png" : "public/titans/gear/spear-1.png", 90);
 // 탈것에 앉은 주인공 — 게임과 같은 시트 · 같은 계산으로 합성한다 (ui-polish.css .has-mount · sprite-anim.css .ride-rider · titans/mountRide 안장 자리)
 {

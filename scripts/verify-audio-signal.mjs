@@ -93,14 +93,14 @@ const beatRow = async (id) => {
   return { ...pick(rows, true), session: await page.evaluate(() => { const s = window.__beatSession; return s ? { track: s.track?.id, vol: s.backingAudio?.volume, paused: s.backingAudio?.paused } : null; }) };
 };
 await setVol("bgm", 1); await setVol("sfx", 1);
-const loud = await beatRow("azure-sky"), quiet = await beatRow("black-city-beat");
-// 곡 첫머리 몇 초의 RMS 는 인트로에 좌우된다(black-city-beat 는 조용히 시작) — 재생 중 비교는 피크로, 곡 전체 음량은 아래 표 계산으로 본다
+const loud = await beatRow("arcade-overdrive"), quiet = await beatRow("toy-box-tune");
+// 곡 첫머리 몇 초의 RMS 는 인트로에 좌우된다 — 재생 중 비교는 피크로, 곡 전체 음량은 아래 표 계산으로 본다
 const dbGap = Math.abs(20 * Math.log10(loud.peak / Math.max(1e-6, quiet.peak)));
 ok("비트 곡이 실제로 나오고 게인 경로로 간다(요소 음량 1)", loud.rmsAvg > 0.01 && quiet.rmsAvg > 0.01 && loud.session?.vol === 1, JSON.stringify({ loud: loud.session, rms: [f(loud.rmsAvg), f(quiet.rmsAvg)] }));
-ok("비트 곡이 깨지지 않는다(가장 큰 azure-sky 피크 ≤ 1.0 · 파일 그대로면 +5.4 dB)", loud.peak <= 1 && quiet.peak <= 1, `${f(loud.peak)} · ${f(quiet.peak)}`);
-ok("곡끼리 피크 차이 6 dB 이내(azure-sky · black-city-beat — 파일 그대로면 3.1 dB 에 더해 전체 음량이 6.4 LU 차이)", dbGap <= 6, `${dbGap.toFixed(1)} dB`);
-await setVol("bgm", 0); const silent = await beatRow("cherry-pop"); await setVol("bgm", 1);
-ok("배경 음악 슬라이더 0 이면 비트 곡도 무음(곡은 그대로 시작 — 탭 없이 두면 판이 끝날 수 있어 멈춤 여부는 안 본다)", silent.peak < 0.002 && silent.session?.track === "cherry-pop", `피크 ${f(silent.peak)} · ${JSON.stringify(silent.session)}`);
+ok("비트 곡이 깨지지 않는다(가장 큰 arcade-overdrive 피크 ≤ 1.0 · 파일 그대로면 +0.6 dB)", loud.peak <= 1 && quiet.peak <= 1, `${f(loud.peak)} · ${f(quiet.peak)}`);
+ok("곡끼리 피크 차이 6 dB 이내(arcade-overdrive · toy-box-tune — 파일 그대로면 전체 음량이 5.5 LU 차이)", dbGap <= 6, `${dbGap.toFixed(1)} dB`);
+await setVol("bgm", 0); const silent = await beatRow("pixel-rush"); await setVol("bgm", 1);
+ok("배경 음악 슬라이더 0 이면 비트 곡도 무음(곡은 그대로 시작 — 탭 없이 두면 판이 끝날 수 있어 멈춤 여부는 안 본다)", silent.peak < 0.002 && silent.session?.track === "pixel-rush", `피크 ${f(silent.peak)} · ${JSON.stringify(silent.session)}`);
 // ⑥ 채보 곡이 음량 표에 다 있다 — 새 곡을 넣고 빠뜨리면 0.72 로 나가 다시 튄다
 {
   const { readFileSync } = await import("node:fs");

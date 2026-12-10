@@ -440,7 +440,7 @@ export async function createBeatSession(
   box.startLessonTransport(track.bpm, world.stepSec, chart, (stepIndex, sound) => {
     world.nextSound =
       chart[Math.min(stepIndex + 1, chart.length - 1)]?.sound ?? sound;
-  });
+  }, (track.beatStartMs ?? 0) / 1000);
 
   return session;
 }

@@ -290,6 +290,13 @@ COVERS = {
                                 props=lambda rng: (strawberry((-0.78, 0.3, 0.05)), strawberry((0.8, 0.5, 1.4), 0.8), lemon((-0.78, 1.0, 1.45), 1.0, 0.4), lemon((0.82, 0.1, 0.05), 0.85, -0.3), floor_disc('#ff6a90'))),
     'turkish-march': dict(bg=('#c8352e', '#3a0a0a'), chars=[('haha', {}, (0.2, 0, 0), 32, 'idle')],
                           props=lambda rng: (drum((-0.6, -0.2, 0.12), '#f2c232', 0.9), notes(rng, 6, ('#ffd34d', '#fff6e0')), floor_disc('#5a1a1a'))),
+    # 2026-12-10 라이선스 곡 교체 — 빠진 곡의 장면을 새 곡에 다시 쓴다(동료 · 자세는 다르게)
+    'glockenspiel-garden': dict(bg=('#ffb8d8', '#fff0f6'), chars=[('ember', {}, (0.0, 0, 0), 32, 'cheer')], props=lambda rng: (petals(rng, 40, ('#ff8fb8', '#ffd0e4', '#ffffff')), floor_disc('#ff9ac4'))),
+    'toy-box-tune': dict(bg=('#7a3aff', '#ff4a9a'), chars=[('nana', {}, (0.0, 0, 0), 32, 'wave')], props=lambda rng: (stars(rng, 18, ('#ffffff', '#ffd34d')), floor_disc('#4a1a7a'))),
+    'market-day-revel': dict(bg=('#c8352e', '#3a0a0a'), chars=[('haha', {}, (0.2, 0, 0), 32, 'cheer')], props=lambda rng: (drum((-0.6, -0.2, 0.12), '#f2c232', 0.9), notes(rng, 6, ('#ffd34d', '#fff6e0')), floor_disc('#5a1a1a'))),
+    'alchemists-chamber': dict(bg=('#1a0a3a', '#000008'), chars=[('flint', {}, (-0.15, 0, 0), 32, 'point')], props=lambda rng: (plasma((0.72, 0.6, 0.85), '#b48cff'), stars(rng, 14, ('#b48cff', '#7fe3ff')), floor_disc('#2a1a4a'))),
+    'overture-final-battle': dict(bg=('#ffb04a', '#3a2a5a'), chars=[('blaze', {}, (-0.5, 0, 0), 40, 'fight'), ('storm', {}, (0.5, 0, 0), -40, 'fight')], props=lambda rng: (sun((0, 1.4, 1.25), 0.36, '#ffe08a'), floor_disc('#6a4a3a', 1.5))),
+    'siege-engines': dict(bg=('#1a2040', '#0a0a14'), chars=[('ash', {}, (0.15, 0, 0), 32, 'fight')], props=lambda rng: (city(rng, '#2a2f48', '#ffd34d'), drum((-0.62, -0.2, 0.12), '#c8352e', 0.85), floor_disc('#2a2a3a'))),
 }
 
 
@@ -650,7 +657,9 @@ def s_march(rng, xs):
 SCENES = {'andromeda': s_andromeda, 'arcade-overdrive': s_arcade, 'azure-sky': s_azure, 'black-city-beat': s_city, 'cherry-pop': s_cherry,
           'cybernetic-overload': s_cyber, 'dual-racing': s_racing, 'duel': s_duel, 'happy-strum-day': s_strum, 'one-more-time': s_disco,
           'pixel-rush': s_pixel_rush, 'plasma-gun': s_plasma, 'playful-pixels': s_playful, 'starlight-strut': s_starlight,
-          'strawberry-lemonade': s_lemonade, 'turkish-march': s_march}
+          'strawberry-lemonade': s_lemonade, 'turkish-march': s_march,
+          'glockenspiel-garden': s_cherry, 'toy-box-tune': s_disco, 'market-day-revel': s_march, 'alchemists-chamber': s_plasma,
+          'overture-final-battle': s_duel, 'siege-engines': s_city}
 BG_V = os.environ.get('BEAT_BG', '2')
 
 

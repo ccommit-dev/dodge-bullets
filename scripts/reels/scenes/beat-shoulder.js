@@ -26,7 +26,7 @@ window.RF_SCENE = (() => {
   function begin(G, tapped) {
     if (K.mode !== 'select') return;
     K.mode = 'play'; G.sfx('merge'); G.caption('16비트 · 두 줄 동시 노트도!');
-    if (tapped) choose(G, { song: 'plasma-gun' });
+    if (tapped) choose(G, { song: 'overture-final-battle' });
   }
   function done(G) {
     if (K.mode !== 'play' || G.over) return;

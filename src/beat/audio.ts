@@ -357,6 +357,8 @@ export type BeatboxPlayer = {
     stepSec: number,
     chart: BeatChartStep[],
     onStep?: LessonStepCallback,
+    /** 곡 파일에서 첫 박의 시각(초) — 채보 0번 스텝이 여기 맞는다 */
+    beatStartSec?: number,
   ) => void;
   stopLessonTransport: () => void;
   /** Current transport step (chart index about to play / just played). */
@@ -405,6 +407,9 @@ export function createBeatboxPlayer(
   let onStepCb: LessonStepCallback | undefined;
   let running = false;
   let transportBpm = 120;
+  /** 곡 파일의 첫 박 시각(초) — 박자 시계 0 = 곡의 이 자리 */
+  let beatStart = 0;
+  const songElapsed = () => (backingAudio ? backingAudio.currentTime - beatStart : 0);
 
   const stopLessonTransport = () => {
     if (transportTimer !== null) {
@@ -457,14 +462,14 @@ export function createBeatboxPlayer(
   const getTransportStep = () => {
     const ctx = getCtx();
     if (!ctx || !running || stepSec <= 0) return 0;
-    const elapsed = backingAudio ? backingAudio.currentTime : ctx.currentTime - transportStartCtx;
+    const elapsed = backingAudio ? songElapsed() : ctx.currentTime - transportStartCtx;
     return Math.max(0, Math.min(chartRef.length, Math.floor(elapsed / stepSec)));
   };
 
   const getTransportPhase = () => {
     const ctx = getCtx();
     if (!ctx || !running || stepSec <= 0) return 0;
-    const elapsed = backingAudio ? backingAudio.currentTime : ctx.currentTime - transportStartCtx;
+    const elapsed = backingAudio ? songElapsed() : ctx.currentTime - transportStartCtx;
     const phase = (elapsed / stepSec) % 1;
     return phase < 0 ? 0 : phase;
   };
@@ -472,7 +477,7 @@ export function createBeatboxPlayer(
   const getTransportPosition = () => {
     const ctx = getCtx();
     if (!ctx || !running || stepSec <= 0) return 0;
-    const elapsed = backingAudio ? backingAudio.currentTime : ctx.currentTime - transportStartCtx;
+    const elapsed = backingAudio ? songElapsed() : ctx.currentTime - transportStartCtx;
     return Math.max(0, elapsed / stepSec);
   };
 
@@ -492,13 +497,14 @@ export function createBeatboxPlayer(
       if (!ctx || !master) return;
       synthSound(ctx, master, sound, when ?? ctx.currentTime + 0.003, GUIDE_GAIN);
     },
-    startLessonTransport(bpm, stepSeconds, chart, onStep) {
+    startLessonTransport(bpm, stepSeconds, chart, onStep, beatStartSec = 0) {
       stopLessonTransport();
+      beatStart = Math.max(0, beatStartSec);
       const ctx = getCtx();
       if (!isLive() || !ctx) {
         // Web Audio 가 없는 엔진(일부 웹뷰 · Windows WebKit)에서도 고른 곡은 나오게 — 위 stop 이 멈춘 배경 곡을 처음부터 다시.
         // 박자 시계는 화면 시계로 돈다(2026-10-29 WebKit 아이폰 검사: 곡 · 파일은 맞는데 멈춘 채였다)
-        if (backingAudio) { backingAudio.currentTime = 0; void backingAudio.play().catch(() => {}); }
+        if (backingAudio) { backingAudio.currentTime = beatStart; void backingAudio.play().catch(() => {}); }
         return;
       }
       transportBpm = Math.max(60, bpm);
@@ -507,7 +513,7 @@ export function createBeatboxPlayer(
       onStepCb = onStep;
       transportStartCtx = ctx.currentTime + 0.06;
       if (backingAudio) {
-        backingAudio.currentTime = 0;
+        backingAudio.currentTime = beatStart;
         transportStartCtx = ctx.currentTime;
         void backingAudio.play().catch(() => {
           // A later pad press can retry playback if a browser revoked activation.
@@ -525,7 +531,7 @@ export function createBeatboxPlayer(
     getTransportStepTime: (stepIndex) => {
       const ctx = getCtx();
       if (backingAudio && ctx) {
-        return ctx.currentTime + Math.max(0, stepIndex * stepSec - backingAudio.currentTime);
+        return ctx.currentTime + Math.max(0, stepIndex * stepSec - songElapsed());
       }
       return transportStartCtx + stepIndex * stepSec;
     },
@@ -534,8 +540,8 @@ export function createBeatboxPlayer(
       if (!ctx || !running || stepSec <= 0) return;
       const step = Math.max(0, Math.floor(fromStep));
       if (backingAudio) {
-        backingAudio.currentTime = Math.min(backingAudio.duration || Infinity, step * stepSec);
-        transportStartCtx = ctx.currentTime - backingAudio.currentTime;
+        backingAudio.currentTime = Math.min(backingAudio.duration || Infinity, beatStart + step * stepSec);
+        transportStartCtx = ctx.currentTime - songElapsed();
       } else {
         transportStartCtx = ctx.currentTime - step * stepSec;
       }

@@ -15,16 +15,13 @@ export const TRACK_LOUDNESS: Record<string, readonly [number, number]> = {
   "pixel-rush.mp3": [-12.5, -0.1],
   "happy-strum-day.mp3": [-12.6, 0.6],
   "playful-pixels.mp3": [-14.1, 0.1],
-  "o2jam/azure-sky.m4a": [-3.6, 5.4],
-  "o2jam/dual-racing.m4a": [-4.6, 3.5],
-  "o2jam/plasma-gun.m4a": [-4.7, 3.2],
-  "o2jam/duel.m4a": [-6.8, 3.0],
-  "o2jam/one-more-time.m4a": [-7.1, 3.2],
-  "o2jam/andromeda.m4a": [-7.5, 5.9],
-  "o2jam/cherry-pop.m4a": [-7.7, 2.8],
-  "o2jam/turkish-march.m4a": [-7.8, 1.6],
-  "o2jam/strawberry-lemonade.m4a": [-8.3, 3.1],
-  "o2jam/black-city-beat.m4a": [-10.0, 2.3],
+  // 2026-12-10 배경 음악 곡을 비트 곡으로도 쓴다 (ebur128 실측)
+  "bgm/market-day-revel.mp3": [-15.2, -1.2],
+  "bgm/siege-engines.mp3": [-15.3, -2.1],
+  "bgm/alchemists-chamber.mp3": [-15.6, -3.5],
+  "bgm/overture-final-battle.mp3": [-15.8, -2.1],
+  "bgm/glockenspiel-garden.mp3": [-16.5, -1.1],
+  "bgm/toy-box-tune.mp3": [-16.5, -4.2],
 };
 
 /** 곡의 재생 배율(선형) — 표에 없는 곡은 예전 값 0.72 */
