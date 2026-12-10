@@ -112,7 +112,7 @@ ok("배경 음악 슬라이더 0 이면 비트 곡도 무음(곡은 그대로 �
   const after = rows.map((r) => { const db = Math.min(0, -14 - r.lufs, -1 - r.peak); return { lufs: r.lufs + db, peak: r.peak + db }; });
   const spread = Math.max(...after.map((r) => r.lufs)) - Math.min(...after.map((r) => r.lufs));
   const before = Math.max(...rows.map((r) => r.lufs)) - Math.min(...rows.map((r) => r.lufs));
-  ok("표대로면 곡 전체 음량 폭 3 LU 이내 · 피크 -1 dB 아래", rows.length >= 16 && spread <= 3 && after.every((r) => r.peak <= -1 + 1e-9), `폭 ${before.toFixed(1)} → ${spread.toFixed(1)} LU · 최고 피크 ${Math.max(...after.map((r) => r.peak)).toFixed(1)} dB`);
+  ok("표대로면 곡 전체 음량 폭 3 LU 이내 · 피크 -1 dB 아래", rows.length >= new Set(files).size && spread <= 3 && after.every((r) => r.peak <= -1 + 1e-9), `폭 ${before.toFixed(1)} → ${spread.toFixed(1)} LU · 최고 피크 ${Math.max(...after.map((r) => r.peak)).toFixed(1)} dB`);
   ok("채보 곡이 모두 음량 표(src/beat/trackGain.ts)에 있다", files.length > 0 && missing.length === 0, missing.join(", ") || `${new Set(files).size}곡`);
 }
 ok("페이지 오류 없음", errors.length === 0, errors.join(" | "));
