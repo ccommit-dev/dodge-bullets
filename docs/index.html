@@ -3,15 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07111f" />
+    <meta name="theme-color" content="#dff6ec" />
     <meta
       name="description"
-      content="자동 사냥과 세 가지 성장 콘텐츠가 하나로 연결되는 방치형 액션 RPG — DODGE LAB"
+      content="귀여운 비버와 댐을 키우고 비트에 맞춰 탄막을 막는 방치형 디펜스 RPG"
     />
-    <meta
-      property="og:title"
-      content="DODGE LAB — 사냥하고 원정하며 진화하는 방치형 액션 RPG"
-    />
+    <meta property="og:title" content="비버 키우기: 방치형 비트 디펜스" />
     <meta
       property="og:description"
       content="타이탄 사냥터를 중심으로 화살 원정, 비트 수련, 대장간을 오가며 하나의 영웅을 성장시키세요."
@@ -22,11 +19,15 @@
     />
     <meta
       property="og:image"
-      content="https://ccommit-dev.github.io/dodge-bullets/assets/gameplay-current.png"
+      content="https://ccommit-dev.github.io/dodge-bullets/assets/grow-a-beaver-hero.png"
     />
     <link rel="canonical" href="https://ccommit-dev.github.io/dodge-bullets/" />
-    <title>DODGE LAB — 방치형 액션 RPG</title>
-    <link rel="icon" type="image/png" href="assets/app-logo.png" />
+    <title>비버 키우기: 방치형 비트 디펜스</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/grow-a-beaver-icon-casual-v2.png"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,9 +38,13 @@
   </head>
   <body>
     <header class="nav" aria-label="주요 메뉴">
-      <a class="logo" href="#top" aria-label="Dodge Lab 홈">
-        <span class="logo-mark" aria-hidden="true"><i></i></span>
-        <span class="logo-word">DODGE <b>LAB</b></span>
+      <a class="logo" href="#top" aria-label="비버 키우기 홈">
+        <img
+          class="logo-icon"
+          src="assets/grow-a-beaver-icon-casual-v2.png"
+          alt=""
+        />
+        <span class="logo-word">비버 키우기 <b>비트 디펜스</b></span>
       </a>
       <nav>
         <a href="#games">게임</a>
@@ -55,14 +60,17 @@
         <div class="hero-glow hero-glow-two"></div>
         <div class="hero-copy reveal">
           <p class="eyebrow"><span></span> 1 HERO · 4 GROWTH CONTENTS</p>
-          <h1>사냥은 계속되고,<br /><em>성장은 이어진다.</em></h1>
+          <h1>비트를 타고,<br /><em>댐을 지켜라.</em></h1>
           <p class="hero-desc">
             자동 전투로 사냥하고, 화살 원정에서 재화를 모으고, 비트 수련으로
-            견갑을 얻어 대장간에서 장비를 완성하세요. 모든 성장이 한 영웅에게 이어집니다.
+            견갑을 얻어 대장간에서 장비를 완성하세요. 모든 성장이 한 영웅에게
+            이어집니다.
           </p>
           <div class="hero-actions">
             <a class="button primary" href="#games">게임 둘러보기 <b>↓</b></a>
-            <a class="button ghost demo-link" href="game/index.html">DEMO PLAY <b>▶</b></a>
+            <a class="button ghost demo-link" href="game/index.html"
+              >DEMO PLAY <b>▶</b></a
+            >
           </div>
           <ul class="hero-facts" aria-label="게임 특징">
             <li><strong>AUTO</strong><span>자동 사냥</span></li>
@@ -74,7 +82,7 @@
           <div class="poster-wrap">
             <img
               class="poster"
-              src="assets/gameplay-current.png"
+              src="assets/grow-a-beaver-hero.png"
               alt="로우 폴리 비버 원정대가 자동 전투 중인 사냥터 화면"
             />
             <div class="float-card score-card">
@@ -91,8 +99,8 @@
 
       <section class="ticker" aria-label="게임 키워드">
         <div>
-          AUTO HUNT <i>✦</i> ARROW EXPEDITION <i>✦</i> BEAT TRAINING <i>✦</i>
-          FORGE <i>✦</i> REBIRTH · EVOLVE <i>✦</i>
+          AUTO HUNT <i>✦</i> ARROW EXPEDITION <i>✦</i> BEAT TRAINING
+          <i>✦</i> FORGE <i>✦</i> REBIRTH · EVOLVE <i>✦</i>
         </div>
       </section>
 
@@ -111,7 +119,7 @@
             <div class="game-badge">MAIN · AUTO HUNT</div>
             <div class="game-art">
               <img
-                src="assets/gameplay-current.png"
+                src="assets/grow-a-beaver-hunt.png"
                 alt="캐릭터와 동료가 몬스터를 자동 공격하는 사냥터"
               />
             </div>
@@ -132,7 +140,10 @@
             <div class="game-number">02</div>
             <div class="game-badge">SHOULDER · SKILL</div>
             <div class="game-art beat-shot">
-              <img src="assets/gameplay-beat.png" alt="박자에 맞춰 네 방향 명령을 입력하는 비트 수련 화면" />
+              <img
+                src="assets/grow-a-beaver-beat.png"
+                alt="박자에 맞춰 댐을 지키는 비트 수련 화면"
+              />
             </div>
             <div class="game-info">
               <h3>비트 수련</h3>
@@ -151,13 +162,16 @@
             <div class="game-number">03</div>
             <div class="game-badge">EQUIPMENT</div>
             <div class="game-art forge-shot">
-              <img src="assets/gameplay-forge.png" alt="+12 북을 강화하는 대장간 화면" />
+              <img
+                src="assets/grow-a-beaver-forge.png"
+                alt="통나무 장비를 강화하는 비버 공방 화면"
+              />
             </div>
             <div class="game-info">
               <h3>대장간</h3>
               <p>
-                원정 재료로 무기와 견갑을 제작·강화하세요. 강화 단계에 따라
-                실제 캐릭터의 장착 파츠와 전투력이 함께 변화합니다.
+                원정 재료로 무기와 견갑을 제작·강화하세요. 강화 단계에 따라 실제
+                캐릭터의 장착 파츠와 전투력이 함께 변화합니다.
               </p>
               <ul>
                 <li>무기 파츠</li>
@@ -170,7 +184,10 @@
             <div class="game-number">04</div>
             <div class="game-badge">MATERIAL EXPEDITION</div>
             <div class="game-art titan-art">
-              <img src="assets/gameplay-arrow.png" alt="성문 방어 원정 전투 화면" />
+              <img
+                src="assets/grow-a-beaver-expedition.png"
+                alt="도토리 탄막을 피하는 댐 원정 화면"
+              />
             </div>
             <div class="game-info">
               <h3>화살 원정</h3>
@@ -193,16 +210,17 @@
           <div class="feature-stage">
             <img
               class="feature-main-art"
-              src="assets/gameplay-beat.png"
+              src="assets/grow-a-beaver-beat.png"
               alt="견갑 보상이 표시된 비트 수련 화면"
             />
             <img
               class="feature-side-art"
-              src="assets/gameplay-forge.png"
+              src="assets/grow-a-beaver-forge.png"
               alt="장비를 강화하는 대장간 화면"
             />
             <div class="feature-achievement">
-              <span>ACCOUNT GROWTH</span><strong>BADGE 8</strong><em>REBIRTH</em>
+              <span>ACCOUNT GROWTH</span><strong>BADGE 8</strong
+              ><em>REBIRTH</em>
             </div>
           </div>
         </div>
@@ -214,7 +232,10 @@
               <b>01</b>
               <div>
                 <h3>자동 사냥 중심</h3>
-                <p>사냥은 계속 진행되고 원하는 순간 스킬과 보스 도전에 개입합니다.</p>
+                <p>
+                  사냥은 계속 진행되고 원하는 순간 스킬과 보스 도전에
+                  개입합니다.
+                </p>
               </div>
             </article>
             <article>
@@ -222,7 +243,8 @@
               <div>
                 <h3>콘텐츠별 명확한 보상</h3>
                 <p>
-                  원정은 재료, 비트는 견갑, 대장간은 장비, 사냥터는 레벨과 보스를 담당합니다.
+                  원정은 재료, 비트는 견갑, 대장간은 장비, 사냥터는 레벨과
+                  보스를 담당합니다.
                 </p>
               </div>
             </article>
@@ -230,7 +252,10 @@
               <b>03</b>
               <div>
                 <h3>배지·환생·진화</h3>
-                <p>콘텐츠 기록을 배지로 수집하고 계승 결정과 진화 계통으로 장기 성장합니다.</p>
+                <p>
+                  콘텐츠 기록을 배지로 수집하고 계승 결정과 진화 계통으로 장기
+                  성장합니다.
+                </p>
               </div>
             </article>
           </div>
@@ -245,7 +270,10 @@
           <div class="demo-play-action">
             <a class="button demo-play-button demo-link" href="game/index.html">
               <span aria-hidden="true">▶</span>
-              <span><small>브라우저에서 바로</small><strong>DEMO PLAY</strong></span>
+              <span
+                ><small>브라우저에서 바로</small
+                ><strong>DEMO PLAY</strong></span
+              >
             </a>
             <p>설치 없이 현재 개발 버전을 바로 플레이할 수 있습니다.</p>
           </div>
@@ -317,15 +345,23 @@
 
     <footer>
       <a class="logo" href="#top">
-        <span class="logo-mark" aria-hidden="true"><i></i></span>
-        <span class="logo-word">DODGE <b>LAB</b></span>
+        <img
+          class="logo-icon"
+          src="assets/grow-a-beaver-icon-casual-v2.png"
+          alt=""
+        />
+        <span class="logo-word">비버 키우기 <b>비트 디펜스</b></span>
       </a>
       <p class="footer-links">
         <a href="privacy.html">개인정보처리방침</a>
         <span aria-hidden="true"> · </span>
-        <a href="https://github.com/ccommit-dev/dodge-bullets/issues" rel="noopener">문의</a>
+        <a
+          href="https://github.com/ccommit-dev/dodge-bullets/issues"
+          rel="noopener"
+          >문의</a
+        >
       </p>
-      <p>© 2026 DODGE LAB. ALL RIGHTS RESERVED.</p>
+      <p>© 2026 GROW A BEAVER. ALL RIGHTS RESERVED.</p>
     </footer>
     <script src="app.js"></script>
   </body>
